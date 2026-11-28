@@ -391,6 +391,7 @@ export const TrainingPanel: React.FC<TrainingPanelProps> = ({
         <div className="models-masonry-container models-masonry-spaced">
           <MasonryFlipGrid
             items={modelItemsWithId}
+            options={{ pinnedFirstId: expandedModelKey }}
             renderItem={(m) => (
               <ModelManifoldCard
                 key={m.key}

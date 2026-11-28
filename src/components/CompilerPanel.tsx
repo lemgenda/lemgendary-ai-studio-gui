@@ -474,6 +474,7 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
           <div className="manifolds-masonry-container">
             <MasonryFlipGrid
               items={datasetItemsWithId}
+              options={{ pinnedFirstId: expandedManifoldKey }}
               renderItem={(d) => (
                 <DatasetManifoldCard
                   key={d.key}

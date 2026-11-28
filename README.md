@@ -283,6 +283,11 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.85 - CompilerPanel Reload-Storm & Transient-Offline Guard
 
+- **Expanded Card First-Slot Pinning (`src/hooks/useMasonryFlip.ts`,
+  `src/components/TrainingPanel.tsx`, `src/components/CompilerPanel.tsx`)**:
+  Added `pinnedFirstId` to `useMasonryFlip` so expanding any model or manifold
+  card moves it immediately to the first slot with zero stagger delay while
+  remaining cards rearrange after it.
 - **Sidecar Startup Poll Window (`src/app/useMeshSync.ts`,
   `src/app/useServiceControls.ts`)**: Raised startup poll window from `15s` to
   `60s` (`attempts: 60, intervalMs: 1000`) to match `STARTUP_TIMEOUT_S` and

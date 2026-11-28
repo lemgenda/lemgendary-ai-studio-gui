@@ -19,6 +19,11 @@ export interface UseMasonryFlipOptions {
    */
   fadeDurationMs?: number;
   enableStagger?: boolean;
+  /**
+   * Optional item id (e.g. currently expanded card) to pin to the first slot
+   * immediately with zero stagger delay while other cards rearrange after it.
+   */
+  pinnedFirstId?: string | number | null;
 }
 
 export interface UseMasonryFlipReturn<T> {
@@ -51,6 +56,7 @@ export function useMasonryFlip<T extends { id: string | number }>(
     staggerAppearDelayMs = DEFAULT_STAGGER_APPEAR_DELAY_MS,
     fadeDurationMs = DEFAULT_FADE_DURATION_MS,
     enableStagger = true,
+    pinnedFirstId = null,
   } = options;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -183,6 +189,15 @@ export function useMasonryFlip<T extends { id: string | number }>(
     };
   }, [items]);
 
+  // Pin the expanded/selected card to the first slot when requested
+  const orderedItems =
+    pinnedFirstId != null
+      ? [
+          ...items.filter((item) => item.id === pinnedFirstId),
+          ...items.filter((item) => item.id !== pinnedFirstId),
+        ]
+      : items;
+
   // Shortest-column bin-packing distribution
   const columnItems: T[][] = [];
   for (let c = 0; c < activeColumnCount; c++) {
@@ -191,7 +206,7 @@ export function useMasonryFlip<T extends { id: string | number }>(
 
   const columnHeights = new Array(activeColumnCount).fill(0);
 
-  items.forEach((item) => {
+  orderedItems.forEach((item) => {
     let shortestIdx = 0;
     let minHeight = columnHeights[0];
 
@@ -297,6 +312,19 @@ export function useMasonryFlip<T extends { id: string | number }>(
       const deltaX = Math.abs(prevRect.left - currentPos.left);
       const deltaY = Math.abs(prevRect.top - currentPos.top);
 
+      // Keep the pinned first card visible immediately with zero delay
+      if (pinnedFirstId != null && id === pinnedFirstId) {
+        const existingTimers = activeTimersRef.current.get(id);
+        if (existingTimers) {
+          existingTimers.forEach((t) => window.clearTimeout(t));
+          activeTimersRef.current.delete(id);
+        }
+        el.style.transition = "";
+        el.style.opacity = "";
+        el.style.visibility = "";
+        return;
+      }
+
       // Displaced by more than 8 pixels indicates column or slot movement
       if (deltaX > 8 || deltaY > 8) {
         movedCardIds.push(id);
@@ -355,6 +383,7 @@ export function useMasonryFlip<T extends { id: string | number }>(
     staggerDisappearMs,
     staggerAppearDelayMs,
     fadeDurationMs,
+    pinnedFirstId,
     snapshotPositions,
   ]);
 
