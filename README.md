@@ -283,6 +283,10 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.85 - CompilerPanel Reload-Storm & Transient-Offline Guard
 
+- **Sidecar Startup Poll Window (`src/app/useMeshSync.ts`,
+  `src/app/useServiceControls.ts`)**: Raised startup poll window from `15s` to
+  `60s` (`attempts: 60, intervalMs: 1000`) to match `STARTUP_TIMEOUT_S` and
+  prevent premature timeout banners during cold PyTorch/CUDA sidecar startup.
 - **Pre-Commit Hook Sync (`.githooks/pre-commit`)**: Updated line-length guard
   hook path to `lemgendary-env-manager/tools/check_line_lengths.py`.
 

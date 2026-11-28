@@ -218,7 +218,7 @@ export function useMeshSync(): MeshSync {
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const started = await startOfflineServices({
-            attempts: 15,
+            attempts: 60,
             intervalMs: 1000,
             beforeCheck: refreshMeshStatus,
             isCancelled: () => cancelled,
