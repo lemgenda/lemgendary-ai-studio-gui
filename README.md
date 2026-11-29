@@ -283,6 +283,13 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.86 - Registry & Config Studio Polish & Configure Secrets Vault
 
+- **Cross-Platform Screen Recording (`src-tauri/src/recording/*`)**:
+  - Added native per-window `FrameSource` backends for macOS
+    (`macos_source.rs` via built-in `screencapture`) and Linux
+    (`linux_source.rs` via Wayland `grim` or X11 `import` / `ffmpeg`), backed
+    by pure-Rust BMP/PPM decoders (`image_decode.rs`), complementing Windows
+    Graphics Capture and cross-platform WebView screenshots
+    (`modern-screenshot` WebP/PNG).
 - **Model Card Batch Auto Option, Effective Batch Hint & Refused Settings
   (`BatchSizeSelector.tsx`, `ModelManifoldCard.tsx`, `modelCatalog.ts`)**:
   - Added `Auto (registry)` (`null`) option to `BatchSizeSelector` as the

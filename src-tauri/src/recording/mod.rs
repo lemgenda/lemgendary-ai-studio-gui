@@ -16,6 +16,7 @@
 
 pub mod commands;
 pub mod encoder;
+pub mod image_decode;
 pub mod platform;
 pub mod recorder;
 pub mod scale;
@@ -23,6 +24,10 @@ pub mod session;
 
 #[cfg(windows)]
 mod windows_source;
+#[cfg(target_os = "macos")]
+mod macos_source;
+#[cfg(target_os = "linux")]
+mod linux_source;
 
 use std::sync::Arc;
 use std::time::Duration;
