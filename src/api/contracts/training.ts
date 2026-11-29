@@ -65,6 +65,8 @@ export interface ModelItem {
   learning_rate?: number;
   batch_size?: number;
   default_epochs?: number;
+  target_effective_batch?: number | null;
+  last_refused_settings?: string | null;
 }
 
 export interface SotaMetricDetail {

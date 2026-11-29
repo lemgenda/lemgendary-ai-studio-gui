@@ -60,6 +60,8 @@ interface RawModelData {
   learning_rate?: number | null;
   batch_size?: number | null;
   default_epochs?: number | null;
+  target_effective_batch?: number | null;
+  last_refused_settings?: string | null;
 }
 
 export async function fetchModels(): Promise<ModelItem[]> {
@@ -153,6 +155,10 @@ export async function fetchModels(): Promise<ModelItem[]> {
         learning_rate: typeof item.learning_rate === "number" ? item.learning_rate : undefined,
         batch_size: typeof item.batch_size === "number" ? item.batch_size : undefined,
         default_epochs: typeof item.default_epochs === "number" ? item.default_epochs : undefined,
+        target_effective_batch:
+          typeof item.target_effective_batch === "number" ? item.target_effective_batch : null,
+        last_refused_settings:
+          typeof item.last_refused_settings === "string" ? item.last_refused_settings : null,
       };
     });
   } catch (err: unknown) {

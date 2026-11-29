@@ -7,6 +7,7 @@ import { ModelMetricsSection } from "./ModelMetricsSection";
 import { BatchSizeSelector } from "./BatchSizeSelector";
 import { ModelCardActionHandlers, ModelCardActions } from "./ModelCardActions";
 import { OverrideFrozenToggle } from "./OverrideFrozenToggle";
+import { ValidationBanner } from "../common/ValidationBanner";
 
 export interface ModelManifoldCardProps extends ModelCardActionHandlers {
   model: ModelItem;
@@ -36,14 +37,14 @@ export const ModelManifoldCard: React.FC<ModelManifoldCardProps> = ({
   onToggleExpand,
   ...actionHandlers
 }) => {
-  const [selectedBatchSize, setSelectedBatchSize] = React.useState<number>(m.batch_size ?? 256);
+  const [selectedBatchSize, setSelectedBatchSize] = React.useState<number | null>(
+    m.batch_size ?? null
+  );
   // Off by default: a resume with changed frozen settings is refused unless the user opts in.
   const [overrideFrozen, setOverrideFrozen] = React.useState<boolean>(false);
 
   React.useEffect(() => {
-    if (m.batch_size) {
-      setSelectedBatchSize(m.batch_size);
-    }
+    setSelectedBatchSize(m.batch_size ?? null);
   }, [m.batch_size]);
 
   // The sidecar could not compute this model's stats: metrics are unknown, never fabricated.
@@ -119,7 +120,12 @@ export const ModelManifoldCard: React.FC<ModelManifoldCardProps> = ({
         onChange={setSelectedBatchSize}
         disabled={isBusy || isCurrentlyTrainingThis}
         modelName={m.display_name}
+        targetEffectiveBatch={m.target_effective_batch}
       />
+
+      {m.last_refused_settings && (
+        <ValidationBanner type="warning" message={m.last_refused_settings} />
+      )}
 
       {/* The QLoRA route of assistant LLMs has no frozen settings guard. */}
       {!m.is_llm && (
@@ -141,7 +147,10 @@ export const ModelManifoldCard: React.FC<ModelManifoldCardProps> = ({
         actionBusyKey={actionBusyKey}
         generatingNotebookModel={generatingNotebookModel}
         trainingSuiteOnline={trainingSuiteOnline}
-        localTrainSettings={{ batchSize: selectedBatchSize, overrideFrozen: !m.is_llm && overrideFrozen }}
+        localTrainSettings={{
+          batchSize: selectedBatchSize ?? undefined,
+          overrideFrozen: !m.is_llm && overrideFrozen,
+        }}
         {...actionHandlers}
       />
         </>

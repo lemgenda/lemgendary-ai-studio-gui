@@ -90,6 +90,13 @@
 }
 
 /* Batch Size Selector */
+.batch-selector-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+
 .batch-selector-row {
   display: flex;
   align-items: center;
@@ -99,7 +106,12 @@
   padding: 5px 10px;
   border-radius: 6px;
   border: 1px solid var(--border-color);
-  margin-top: auto;
+}
+
+.batch-selector-hint {
+  font-size: 11px;
+  color: var(--warning-color, #f59e0b);
+  padding: 0 4px;
 }
 
 .batch-selector-label {
