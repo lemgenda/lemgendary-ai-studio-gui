@@ -93,19 +93,22 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
   const hasLoadedDatasetsRef = useRef(datasets.length > 0);
   hasLoadedDatasetsRef.current = datasets.length > 0;
   const prevOnlineRef = useRef(datasetCompilerOnline);
+  const inFlightLoadRef = useRef<boolean>(false);
 
   const loadCompilerData = useCallback(async () => {
+    if (inFlightLoadRef.current) return;
+    inFlightLoadRef.current = true;
     setIsRefreshing(true);
     showRefreshFeedback(null);
     try {
-      const [dsList, compilableList, presetResult] = await Promise.all([
-        fetchDatasets(),
+      const [compilableList, presetResult] = await Promise.all([
         fetchDatasets(true),
         fetchCompilerPresets().then(
           (list) => ({ list, error: null }),
           (err: unknown) => ({ list: [] as CompilerPreset[], error: err instanceof Error ? err.message : String(err) })
         ),
       ]);
+      const dsList = compilableList.filter((d) => d.is_compiled !== false);
 
       const effectiveCompilable = compilableList.length > 0 ? compilableList : dsList;
       if (effectiveCompilable.length > 0 || !hasLoadedDatasetsRef.current) {
@@ -146,6 +149,7 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
       logger.error("Dataset Compiler refresh failed", err);
       showRefreshFeedback(`Failed to query Dataset Compiler Sidecar (Port ${servicePort("dataset-compiler")}).`);
     } finally {
+      inFlightLoadRef.current = false;
       setIsRefreshing(false);
     }
   }, [setCachedDatasets, showRefreshFeedback]);

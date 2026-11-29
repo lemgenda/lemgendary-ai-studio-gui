@@ -4,7 +4,7 @@
  * and auto-start of offline sidecars on launch.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createLogWebSocket,
   fetchEcosystemMesh,
@@ -90,6 +90,31 @@ export function useMeshSync(): MeshSync {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastUpdated, setLastUpdated] = useState<string | null>(null);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const missedProbesRef = useRef<Record<keyof MeshStatus, number>>({
+    envManager: 0,
+    datasetCompiler: 0,
+    trainingSuite: 0,
+  });
+
+  const applyMeshWithHysteresis = useCallback(
+    (raw: MeshStatus) => {
+      const current = useStudioStore.getState().meshStatus;
+      const next: MeshStatus = { ...raw };
+      (["envManager", "datasetCompiler", "trainingSuite"] as const).forEach((key) => {
+        if (raw[key]) {
+          missedProbesRef.current[key] = 0;
+          next[key] = true;
+        } else if (current[key]) {
+          missedProbesRef.current[key] += 1;
+          next[key] = missedProbesRef.current[key] < 2;
+        } else {
+          next[key] = false;
+        }
+      });
+      setMeshStatus(next);
+    },
+    [setMeshStatus]
+  );
 
   const refreshMeshStatus = useCallback(async () => {
     let newMesh: MeshStatus;
@@ -100,7 +125,7 @@ export function useMeshSync(): MeshSync {
         datasetCompiler: mesh.dataset_compiler.reachable,
         trainingSuite: mesh.training_suite.reachable,
       };
-      setMeshStatus(newMesh);
+      applyMeshWithHysteresis(newMesh);
       return true;
     } catch (err: unknown) {
       logger.debug("Ecosystem mesh endpoint unreachable; probing each sidecar port", err);
@@ -110,10 +135,10 @@ export function useMeshSync(): MeshSync {
         probeSidecarPort("training-suite"),
       ]);
       newMesh = { envManager: em, datasetCompiler: dc, trainingSuite: ts };
-      setMeshStatus(newMesh);
+      applyMeshWithHysteresis(newMesh);
       return em || dc || ts;
     }
-  }, [setMeshStatus]);
+  }, [applyMeshWithHysteresis]);
 
   const loadData = useCallback(async () => {
     setIsRefreshing(true);

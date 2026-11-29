@@ -283,6 +283,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.86 - Registry & Config Studio Polish & Configure Secrets Vault
 
+- **Dataset Compiler Cold-Scan & Mesh Hysteresis (`CompilerPanel.tsx`,
+  `useMeshSync.ts`)**:
+  - Eliminated duplicate parallel `with-stats` requests on tab mount by
+    fetching `fetchDatasets(true)` once, deriving compiled manifolds
+    client-side, and adding an `inFlightLoadRef` concurrency guard.
+  - Added 2-strike consecutive-failure hysteresis in `useMeshSync.ts` so a
+    single transient liveness probe timeout during cold sidecar startup does
+    not flap an online sidecar to offline or trigger cascading catalog reloads.
 - **Registry & Config Studio UX (`src/components/registry/*`)**:
   - Replaced filter lists with `Existing Dataset` (`#ds-reg-select`) and
     `Existing Model` (`#mod-reg-select`) dropdowns; scoped `New Dataset
