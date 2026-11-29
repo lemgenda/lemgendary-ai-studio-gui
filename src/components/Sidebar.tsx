@@ -29,6 +29,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     docs: meshStatus.envManager,
     pipeline: meshStatus.envManager,
     health: meshStatus.envManager,
+    registry: meshStatus.datasetCompiler && meshStatus.trainingSuite,
   };
 
   const navItems = WORKSPACE_TABS;
@@ -114,9 +115,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               className="btn btn-secondary sidebar-action-btn nav-item-grow"
               onClick={onOpenConfigEditor}
-              aria-label="Open Universal Configuration, Registry Editor & Secrets Vault Modal"
+              aria-label="Open Configure Secrets & Tokens Vault Modal"
             >
-              Config &amp; Secrets
+              Configure Secrets
             </button>
             <div className="nav-item-tooltip">
               <HelpTooltip

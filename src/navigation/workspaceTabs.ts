@@ -20,6 +20,7 @@ export const WORKSPACE_TABS: readonly WorkspaceTab[] = [
   { id: "docs", label: "LemGendary AI Documentation Hub", title: "LemGendary AI Documentation Hub", tooltip: "Local offline documentation hub: complete architectural whitepapers, operator manuals, mathematical proofs, and guides." },
   { id: "pipeline", label: "Clean Install Pipeline", title: "Smart Clean Install Pipeline", tooltip: "Deterministic 7-step environment recreation, toolchain audit, wheel cache purging, and bytecode verification." },
   { id: "health", label: "Health & Version Drift", title: "Health & Version Drift Matrix", tooltip: "Host toolchain prerequisites audit and cross-project package version comparison matrix." },
+  { id: "registry", label: "Registry & Config Studio", title: "Registry & Configuration Studio", tooltip: "Structured visual editor and validator for unified_data.yaml, unified_models_v2.yaml, config.yaml, and presets.yaml with live source probing and compatibility checks." },
 ];
 
 export const DEFAULT_TAB_ID = "dashboard";

@@ -281,6 +281,26 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.86 - Registry & Config Studio Polish & Configure Secrets Vault
+
+- **Registry & Config Studio UX (`src/components/registry/*`)**:
+  - Replaced filter lists with `Existing Dataset` (`#ds-reg-select`) and
+    `Existing Model` (`#mod-reg-select`) dropdowns; scoped `New Dataset
+    Template` / `New Model Template` selectors strictly to creation mode.
+  - Added shared `FieldLabel` component with required `*` markers and `?`
+    `HelpTooltip` guidance across all fields and checkboxes in Datasets,
+    Models, Training Config, and Presets tabs.
+  - Unified Dataset Compiler and Training Suite presets into a single grouped
+    dropdown (`#preset-reg-select`) with **Reset to Default**
+    (`#preset-btn-reset-default`) and removed the `Raw YAML & Diff` tab.
+- **Configure Secrets Modal (`ConfigEditorModal.tsx`, `SecretsEditorTab.tsx`)**:
+  - Renamed sidebar trigger `#sidebar-btn-config` to **Configure Secrets** and
+    removed the legacy Config/Manifests tab from the modal.
+  - Organized credentials into 6 per-service tabs (`Kaggle`, `Google Drive`,
+    `GitHub`, `Hugging Face`, `MetaTrader 5`, `Saturn Cloud`) and added
+    viewport/modal edge-aware tooltip auto-flip and horizontal alignment in
+    `HelpTooltip.tsx` and `src/styles/tooltip.css`.
+
 ### v2.10.85 - CompilerPanel Reload-Storm & Transient-Offline Guard
 
 - **Expanded Card First-Slot Pinning (`src/hooks/useMasonryFlip.ts`,
@@ -339,6 +359,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.81 - Dependency Version Synchronization
 
+- **Registry & Config Studio 7th Sidebar Tab (`src/components/registry/`,
+  `src/api/registryClient.ts`, `src/api/registryTypes.ts`,
+  `src/styles/registry-studio.css`)**: Added dedicated 7th sidebar tab
+  (`#tab-registry`) with 5 sub-tabs (`Datasets`, `Models`, `Training Config`,
+  `Presets`, `Raw YAML & Diff`), non-destructive source probing, 7-point
+  compatibility + meta-device dry-run checks, registry-only delete confirmation,
+  and quick-link buttons from Compiler & Training toolbars/cards and
+  `ManifestEditorTab.tsx` (`RegistryStudioPanel.test.tsx`).
 - Upgraded package(s) for the lemgendary-ai-studio-gui.
 
 - **NPM Package Manifest Updates (`package.json`)**: Synchronized

@@ -14,6 +14,7 @@ export interface DatasetManifoldCardProps {
   onUpdateMetadataSingle: (dataset: DatasetItem) => void;
   onDownloadManifold: (dataset: DatasetItem) => void;
   onUploadManifold: (dataset: DatasetItem) => void;
+  onEditRegistrySpec?: (datasetKey: string) => void;
   datasetCompilerOnline: boolean;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
@@ -28,6 +29,7 @@ export const DatasetManifoldCard: React.FC<DatasetManifoldCardProps> = ({
   onUpdateMetadataSingle,
   onDownloadManifold,
   onUploadManifold,
+  onEditRegistrySpec,
   datasetCompilerOnline,
   isExpanded: controlledExpanded,
   onToggleExpand,
@@ -289,6 +291,19 @@ export const DatasetManifoldCard: React.FC<DatasetManifoldCardProps> = ({
           </svg>
           <span>{actionBusyKey === `ul_${d.key}` ? "Uploading..." : "Upload"}</span>
         </button>
+
+        {onEditRegistrySpec && (
+          <button
+            id={`comp-btn-edit-spec-${d.key}`}
+            type="button"
+            className="btn btn-secondary btn-card-action"
+            onClick={() => onEditRegistrySpec(d.key)}
+            disabled={isBusy || !datasetCompilerOnline}
+            title={`Edit ${d.key} specification in Registry & Config Studio`}
+          >
+            <span>Edit Spec</span>
+          </button>
+        )}
       </div>
         </>
       )}

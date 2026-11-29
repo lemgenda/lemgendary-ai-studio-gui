@@ -5,6 +5,7 @@ import { ConfirmDialog } from "../common/ConfirmDialog";
 import { readManifest, validateManifest, saveManifest } from "../../api/client";
 import { ManifestItem } from "../../api/types";
 import { servicePort } from "../../api/config";
+import { useStudioStore } from "../../store/useStudioStore";
 
 interface ManifestEditorTabProps {
   manifests: ManifestItem[];
@@ -14,6 +15,8 @@ interface ManifestEditorTabProps {
   onSelectName: (name: string) => void;
   /** Reports whether the editor holds unsaved edits, so the modal can confirm before discarding them. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Optional callback to close the enclosing modal when jumping to the Registry & Config Studio tab. */
+  onCloseModal?: () => void;
 }
 
 export const ManifestEditorTab: React.FC<ManifestEditorTabProps> = ({
@@ -22,6 +25,7 @@ export const ManifestEditorTab: React.FC<ManifestEditorTabProps> = ({
   selectedName,
   onSelectName,
   onDirtyChange,
+  onCloseModal,
 }) => {
   /** Manifest the user picked while edits were unsaved; switching waits for confirmation. */
   const [pendingName, setPendingName] = useState<string | null>(null);
@@ -189,10 +193,22 @@ export const ManifestEditorTab: React.FC<ManifestEditorTabProps> = ({
               </option>
             ))}
           </select>
-          <HelpTooltip content="Select which manifest to load. Covers unified_data.yaml, unified_models_v2.yaml, config.yaml, presets.yaml, runtime_env.yaml, and dependency manifests." />
+          <HelpTooltip content="Select which manifest to load. Covers unified_data.yaml, unified_models_v2.yaml, config.yaml, and presets.yaml. Dependency manifests and runtime_env.yaml are excluded." />
         </div>
 
         <div className="editor-actions">
+          <button
+            id="manifest-btn-open-studio"
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              useStudioStore.getState().navigateToRegistry("datasets");
+              onCloseModal?.();
+            }}
+            title="Switch to the dedicated Registry & Config Studio sidebar tab for structured form editing"
+          >
+            Open Structured Studio
+          </button>
           <button
             type="button"
             className="btn btn-secondary"

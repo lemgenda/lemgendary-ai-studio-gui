@@ -22,6 +22,7 @@ export * from "./telemetry";
 export * from "./eventRouting";
 export * from "./socketMessages";
 export * from "./logSocket";
+export * from "./registryClient";
 
 export { MESH_SERVICES, SERVICE_IDS } from "./config";
 export type { ServiceId } from "./config";

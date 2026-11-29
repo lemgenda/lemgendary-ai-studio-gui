@@ -126,11 +126,6 @@ describe("destructive action confirmation (D34)", () => {
 });
 
 describe("config editor (D20, D21, D24)", () => {
-  const manifests = [
-    { name: "a.yaml", project: "p", format: "yaml" as const, description: "", exists: true, size_bytes: 1, path: null },
-    { name: "b.yaml", project: "p", format: "yaml" as const, description: "", exists: true, size_bytes: 1, path: null },
-  ];
-
   const flush = async () => {
     await act(async () => {
       await Promise.resolve();
@@ -138,37 +133,15 @@ describe("config editor (D20, D21, D24)", () => {
     });
   };
 
-  it("loads the registry once and asks before discarding unsaved edits", async () => {
-    mocked.fetchManifestRegistry.mockResolvedValue(manifests);
-    mocked.readManifest.mockImplementation(async (name: string) => ({ name, content: `name: ${name}\n` }) as never);
+  it("opens directly to Configure Secrets without a raw manifests tab", async () => {
+    mocked.fetchSecrets.mockResolvedValue([]);
     await act(async () => root.render(<ConfigEditorModal isOpen onClose={() => undefined} />));
     await flush();
 
-    const select = $<HTMLSelectElement>("#manifest-select")!;
-    expect(select.value).toBe("a.yaml");
-    const setValue = (el: HTMLSelectElement | HTMLTextAreaElement, value: string) => {
-      const proto = Object.getPrototypeOf(el);
-      Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, value);
-      el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
-    };
-
-    // Switching without edits: no prompt, registry not refetched (D20)
-    await act(async () => setValue(select, "b.yaml"));
-    await flush();
-    expect(mocked.readManifest).toHaveBeenLastCalledWith("b.yaml");
-    expect(mocked.fetchManifestRegistry).toHaveBeenCalledTimes(1);
-
-    // Edit, then switch: a confirmation appears and the edit stays until confirmed (D21)
-    await act(async () => setValue($<HTMLTextAreaElement>(".editor-textarea")!, "edited: true\n"));
-    await act(async () => setValue($<HTMLSelectElement>("#manifest-select")!, "a.yaml"));
-    expect($("#config-dialog-discard-manifest")?.textContent).toContain("b.yaml has unsaved edits");
-    act(() => $<HTMLButtonElement>("#config-dialog-discard-manifest-cancel")!.click());
-    expect($<HTMLTextAreaElement>(".editor-textarea")!.value).toBe("edited: true\n");
-
-    // Leaving the manifest tab with edits also asks first
-    act(() => $<HTMLButtonElement>("#config-tabs-tab-secrets")!.click());
-    expect($("#config-dialog-discard-edits")).not.toBeNull();
-    expect($("#config-tabs-tab-manifests")?.getAttribute("aria-selected")).toBe("true");
+    expect(mocked.fetchSecrets).toHaveBeenCalledTimes(1);
+    expect($("#manifest-select")).toBeNull();
+    expect($("#config-tabs-tab-manifests")).toBeNull();
+    expect($("#config-editor-modal-title")?.textContent).toContain("Configure Secrets");
   });
 });
 

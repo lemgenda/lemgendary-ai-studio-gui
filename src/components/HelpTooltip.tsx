@@ -13,18 +13,35 @@ export const HelpTooltip: React.FC<HelpTooltipProps> = ({
 }) => {
   const [isVisible, setIsVisible] = useState(false);
   const [resolvedPosition, setResolvedPosition] = useState<"top" | "bottom" | "left" | "right">(position);
+  const [alignEdge, setAlignEdge] = useState<"center" | "left" | "right">("center");
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const handleShow = () => {
     if (triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
-      // Auto-flip from top to bottom if too close to the top of the viewport
-      if (position === "top" && rect.top < 80) {
+      const modalContainer = triggerRef.current.closest(".modal-body, .modal-header");
+      const containerRect = modalContainer ? modalContainer.getBoundingClientRect() : null;
+      const containerTop = containerRect ? containerRect.top : 0;
+      const containerBottom = containerRect ? containerRect.bottom : window.innerHeight;
+      const containerLeft = containerRect ? containerRect.left : 0;
+      const containerRight = containerRect ? containerRect.right : window.innerWidth;
+
+      // Auto-flip from top to bottom if too close to the top of the viewport or enclosing modal
+      if (position === "top" && rect.top - containerTop < 96) {
         setResolvedPosition("bottom");
-      } else if (position === "bottom" && rect.bottom > window.innerHeight - 80) {
+      } else if (position === "bottom" && containerBottom - rect.bottom < 96) {
         setResolvedPosition("top");
       } else {
         setResolvedPosition(position);
+      }
+
+      // Auto-align horizontally so bubbles never clip or trigger scrollbars inside modals
+      if (containerRight - rect.right < 160) {
+        setAlignEdge("right");
+      } else if (rect.left - containerLeft < 160) {
+        setAlignEdge("left");
+      } else {
+        setAlignEdge("center");
       }
     }
     setIsVisible(true);
@@ -52,7 +69,13 @@ export const HelpTooltip: React.FC<HelpTooltipProps> = ({
       {isVisible && (
         <span
           role="tooltip"
-          className={`help-tooltip-bubble help-tooltip-${resolvedPosition}`}
+          className={`help-tooltip-bubble help-tooltip-${resolvedPosition}${
+            alignEdge === "right"
+              ? " help-tooltip-align-right"
+              : alignEdge === "left"
+                ? " help-tooltip-align-left"
+                : ""
+          }`}
         >
           {content}
         </span>

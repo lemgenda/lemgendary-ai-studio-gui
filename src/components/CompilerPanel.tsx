@@ -40,6 +40,7 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
   const cachedDatasets = useStudioStore((s) => s.cachedDatasets);
   const setCachedDatasets = useStudioStore((s) => s.setCachedDatasets);
   const addTelemetryLog = useStudioStore((s) => s.addTelemetryLog);
+  const navigateToRegistry = useStudioStore((s) => s.navigateToRegistry);
 
   // Production Datasets & Presets
   const [datasets, setDatasets] = useState<DatasetItem[]>(cachedDatasets);
@@ -439,6 +440,8 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
           onRegenerateIndex={handleRegenerateManifolds}
           isValidatingSchema={schemaValidation.isValidatingSchema}
           onValidateSchema={schemaValidation.onValidateSchema}
+          onNewDataset={() => navigateToRegistry("datasets", "__new__")}
+          onOpenPresets={() => navigateToRegistry("presets")}
           totalDatasetsCount={datasets.length}
           filteredDatasetsCount={filteredDatasets.length}
         />
@@ -490,6 +493,7 @@ export const CompilerPanel: React.FC<CompilerPanelProps> = ({ datasetCompilerOnl
                   onUpdateMetadataSingle={handleUpdateMetadataSingle}
                   onDownloadManifold={handleDownloadManifold}
                   onUploadManifold={handleUploadManifold}
+                  onEditRegistrySpec={(key) => navigateToRegistry("datasets", key)}
                   datasetCompilerOnline={datasetCompilerOnline}
                   isExpanded={expandedManifoldKey === d.key}
                   onToggleExpand={() =>

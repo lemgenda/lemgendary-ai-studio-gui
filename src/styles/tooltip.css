@@ -71,6 +71,31 @@
   transform: translateX(-50%);
 }
 
+.help-tooltip-align-right {
+  right: 0;
+  left: auto;
+  transform: none;
+  animation: tooltipFadeInEdge 0.18s ease-out forwards;
+}
+
+.help-tooltip-align-left {
+  left: 0;
+  right: auto;
+  transform: none;
+  animation: tooltipFadeInEdge 0.18s ease-out forwards;
+}
+
+@keyframes tooltipFadeInEdge {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .help-tooltip-left {
   right: calc(100% + 6px);
   top: 50%;

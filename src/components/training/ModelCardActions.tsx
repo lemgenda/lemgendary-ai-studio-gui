@@ -56,6 +56,8 @@ export interface ModelCardActionHandlers {
   onStageVariations: (modelKey: string) => void;
   /** Open the Blend Soup dialog (donors and weights) for this model. */
   onOpenSoupDialog: (model: ModelItem) => void;
+  /** Open Registry & Config Studio on this model's YAML specification. */
+  onEditModelSpec?: (modelKey: string) => void;
 }
 
 interface ModelCardActionsProps extends ModelCardActionHandlers {
@@ -90,6 +92,7 @@ export const ModelCardActions: React.FC<ModelCardActionsProps> = ({
   onGenerateDocs,
   onStageVariations,
   onOpenSoupDialog,
+  onEditModelSpec,
 }) => {
   const trainingNotebookBusy = generatingNotebookModel === `${m.key}_training`;
   const usageNotebookBusy = generatingNotebookModel === `${m.key}_usage`;
@@ -284,6 +287,23 @@ export const ModelCardActions: React.FC<ModelCardActionsProps> = ({
         }
         label={actionBusyKey === `soup_${m.key}` ? "Blending..." : "Blend Soup"}
       />
+
+      {onEditModelSpec && (
+        <CardActionButton
+          id={`train-btn-edit-spec-${m.key}`}
+          className="btn btn-secondary"
+          onClick={() => onEditModelSpec(m.key)}
+          disabled={isBusy || !trainingSuiteOnline}
+          title={`Edit ${m.key} specification in Registry & Config Studio`}
+          icon={
+            <CardIcon>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </CardIcon>
+          }
+          label="Edit Spec"
+        />
+      )}
     </div>
   );
 };

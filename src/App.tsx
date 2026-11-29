@@ -9,6 +9,7 @@ import { DocumentationPanel } from "./components/DocumentationPanel";
 import { StatusBar } from "./components/StatusBar";
 import { CompilerPanel } from "./components/CompilerPanel";
 import { TrainingPanel } from "./components/TrainingPanel";
+import { RegistryStudioPanel } from "./components/registry/RegistryStudioPanel";
 import { ConfigEditorModal } from "./components/ConfigEditorModal";
 import { TestModal } from "./components/TestModal";
 import { BugReportModal } from "./components/bugReport/BugReportModal";
@@ -140,6 +141,8 @@ export const App: React.FC = () => {
               <LiveLogPanel />
             </>
           )}
+
+          {currentTab === "registry" && <RegistryStudioPanel />}
         </main>
 
         <StatusBar

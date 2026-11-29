@@ -7,6 +7,7 @@ import {
   PipelineEvent,
   ModelItem,
   DatasetItem,
+  RegistrySubtab,
 } from "../api/types";
 import { DEFAULT_TAB_ID, isWorkspaceTabId } from "../navigation/workspaceTabs";
 import { EVENT_BUFFER_LIMIT, appendLiveEvent } from "../app/eventLog";
@@ -37,10 +38,18 @@ export interface PipelineRun {
 /** The app-level modals; at most one is open at a time. */
 export type StudioModalId = "config" | "tests" | "bug-report";
 
+export interface RegistryTarget {
+  subtab: RegistrySubtab;
+  entryKey?: string | null;
+}
+
 export interface StudioState {
   // Navigation
   currentTab: string;
   setCurrentTab: (tab: string) => void;
+  registryTarget: RegistryTarget | null;
+  setRegistryTarget: (target: RegistryTarget | null) => void;
+  navigateToRegistry: (subtab: RegistrySubtab, entryKey?: string | null) => void;
 
   // The open app-level modal (one field, so two modals can never be open at once)
   activeModal: StudioModalId | null;
@@ -126,6 +135,10 @@ export const useStudioStore = create<StudioState>((set) => ({
   activeModal: getInitialModal(),
   openModal: (modal) => set({ activeModal: modal }),
   closeModal: () => set({ activeModal: null }),
+  registryTarget: null,
+  setRegistryTarget: (target) => set({ registryTarget: target }),
+  navigateToRegistry: (subtab, entryKey = null) =>
+    set({ currentTab: "registry", registryTarget: { subtab, entryKey } }),
 
   meshStatus: {
     envManager: false,

@@ -1,6 +1,7 @@
 import React from "react";
 import { HelpTooltip } from "../HelpTooltip";
 import { servicePort } from "../../api/config";
+import { useStudioStore } from "../../store/useStudioStore";
 
 export interface TrainingToolbarProps {
   searchQuery: string;
@@ -53,6 +54,7 @@ export const TrainingToolbar: React.FC<TrainingToolbarProps> = ({
     categoryFilter !== "ALL" ||
     archFilter !== "ALL";
 
+  const navigateToRegistry = useStudioStore((s) => s.navigateToRegistry);
   return (
     <div className="toolbar-wrapper">
       {/* Top Header & Fleet Action Buttons */}
@@ -85,6 +87,26 @@ export const TrainingToolbar: React.FC<TrainingToolbarProps> = ({
             title="Stage and publish all registered models, checkpoints, and variations to Kaggle Models Hub"
           >
             <span>{isPushingAllKaggle ? "Pushing All Models..." : "Push All Models to Kaggle"}</span>
+          </button>
+
+          <button
+            type="button"
+            id="train-btn-new-model"
+            className="btn btn-secondary btn-toolbar"
+            onClick={() => navigateToRegistry("models", "__new__")}
+            aria-label="Create a new model entry in Registry Studio"
+          >
+            <span>+ New Model</span>
+          </button>
+
+          <button
+            type="button"
+            id="train-btn-suite-config"
+            className="btn btn-secondary btn-toolbar"
+            onClick={() => navigateToRegistry("suite-config")}
+            aria-label="Open Training Suite config.yaml editor"
+          >
+            <span>Suite Config</span>
           </button>
 
           <button

@@ -64,30 +64,6 @@ export const PREDEFINED_SERVICES: ServiceDefinition[] = [
     requiresUsername: false,
     requiresServer: false,
   },
-  {
-    key: "deepseek",
-    name: "DeepSeek",
-    description: "API key for DeepSeek LLM inference and dataset processing.",
-    mandatory: false,
-    requiresUsername: false,
-    requiresServer: false,
-  },
-  {
-    key: "wandb",
-    name: "Weights & Biases",
-    description: "Experiment tracking and cloud loss curve visualization API key.",
-    mandatory: false,
-    requiresUsername: true,
-    requiresServer: false,
-  },
-  {
-    key: "custom",
-    name: "Custom Service",
-    description: "User-defined secrets, webhook tokens, and external API credentials.",
-    mandatory: false,
-    requiresUsername: true,
-    requiresServer: false,
-  },
 ];
 
 /** True when the secret has a stored value or a new value waiting to be saved. */
@@ -120,6 +96,7 @@ export const SecretsEditorTab: React.FC<SecretsEditorTabProps> = ({
   setSecrets,
   isSecretsLoading,
 }) => {
+  const [activeService, setActiveService] = useState<string>("kaggle");
   const [isSecretsSaving, setIsSecretsSaving] = useState<boolean>(false);
   const [secretsSuccessMsg, setSecretsSuccessMsg] = useState<string | null>(null);
   /** Credential whose Delete button was pressed, waiting for confirmation. */
@@ -272,16 +249,6 @@ export const SecretsEditorTab: React.FC<SecretsEditorTabProps> = ({
         <div className="row-gap-md">
           <button
             type="button"
-            className="btn btn-secondary"
-            onClick={() => setIsAddingSecret(!isAddingSecret)}
-            aria-label="Toggle add new secret form"
-          >
-            {isAddingSecret ? "Cancel" : "+ Add New Secret"}
-          </button>
-          <HelpTooltip content="Register a new secret token or account credential for Kaggle, Google Drive, GitHub, Hugging Face, or MetaTrader 5." />
-
-          <button
-            type="button"
             className="btn btn-primary"
             onClick={handleSaveSecretsToDisk}
             disabled={isSecretsSaving}
@@ -415,7 +382,29 @@ export const SecretsEditorTab: React.FC<SecretsEditorTabProps> = ({
         </div>
       ) : (
         <div className="secrets-services-list">
-          {PREDEFINED_SERVICES.map((def) => {
+          <div className="modal-tab-group" role="tablist" aria-label="Secret service categories">
+            {PREDEFINED_SERVICES.map((def) => {
+              const count = secrets.filter(
+                (s) => s.service.toLowerCase() === def.key.toLowerCase()
+              ).length;
+              const isSelected = activeService === def.key;
+              return (
+                <button
+                  key={def.key}
+                  id={`secrets-tab-${def.key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`modal-tab-btn ${isSelected ? "active" : ""}`}
+                  onClick={() => setActiveService(def.key)}
+                >
+                  {def.name} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          {PREDEFINED_SERVICES.filter((def) => def.key === activeService).map((def) => {
             const serviceSecrets = secrets.filter((s) => s.service.toLowerCase() === def.key.toLowerCase());
             return (
               <div key={def.key} className="service-card">

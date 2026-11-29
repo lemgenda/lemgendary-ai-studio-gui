@@ -53,6 +53,7 @@ export const TrainingPanel: React.FC<TrainingPanelProps> = ({
   const remoteJob = useStudioStore((s) => s.remoteJob);
   const transferJob = useStudioStore((s) => s.transferJob);
   const setTransferJob = useStudioStore((s) => s.setTransferJob);
+  const navigateToRegistry = useStudioStore((s) => s.navigateToRegistry);
 
   // Only live sidecar data is shown: no offline placeholder catalog.
   const [models, setModels] = useState<ModelItem[]>(() => useStudioStore.getState().cachedModels);
@@ -419,6 +420,7 @@ export const TrainingPanel: React.FC<TrainingPanelProps> = ({
                 onGenerateDocs={handleGenerateDocs}
                 onStageVariations={handleStageVariations}
                 onOpenSoupDialog={setSoupModel}
+                onEditModelSpec={(key) => navigateToRegistry("models", key)}
                 trainingSuiteOnline={trainingSuiteOnline}
                 isExpanded={expandedModelKey === m.key}
                 onToggleExpand={() =>

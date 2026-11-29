@@ -25,6 +25,8 @@ export interface CompilerToolbarProps {
   onRegenerateIndex: () => void;
   isValidatingSchema: boolean;
   onValidateSchema: () => void;
+  onNewDataset?: () => void;
+  onOpenPresets?: () => void;
   totalDatasetsCount: number;
   filteredDatasetsCount: number;
 }
@@ -52,6 +54,8 @@ export const CompilerToolbar: React.FC<CompilerToolbarProps> = ({
   onRegenerateIndex,
   isValidatingSchema,
   onValidateSchema,
+  onNewDataset,
+  onOpenPresets,
   totalDatasetsCount,
   filteredDatasetsCount,
 }) => {
@@ -105,6 +109,30 @@ export const CompilerToolbar: React.FC<CompilerToolbarProps> = ({
 
         {/* Global Action Buttons */}
         <div className="row-gap-md row-wrap">
+          {onNewDataset && (
+            <button
+              id="comp-btn-new-dataset"
+              type="button"
+              className="btn btn-primary btn-toolbar"
+              onClick={onNewDataset}
+              disabled={!datasetCompilerOnline}
+              title="Open Registry & Config Studio to create a new dataset entry in unified_data.yaml"
+            >
+              <span>+ New Dataset</span>
+            </button>
+          )}
+          {onOpenPresets && (
+            <button
+              id="comp-btn-presets"
+              type="button"
+              className="btn btn-secondary btn-toolbar"
+              onClick={onOpenPresets}
+              disabled={!datasetCompilerOnline}
+              title="Open Registry & Config Studio to edit dataset presets.yaml"
+            >
+              <span>Presets</span>
+            </button>
+          )}
           <button
             id="comp-btn-update-all-kaggle"
             type="button"

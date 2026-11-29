@@ -8,3 +8,4 @@ export * from "./contracts/mesh";
 export * from "./contracts/envManager";
 export * from "./contracts/datasets";
 export * from "./contracts/training";
+export * from "./registryTypes";
