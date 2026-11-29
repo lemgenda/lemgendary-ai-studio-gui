@@ -117,7 +117,7 @@ export const BatchSizeSelector: React.FC<BatchSizeSelectorProps> = ({
       </div>
       {effectiveMismatch && (
         <div className="batch-selector-hint" role="note">
-          Effective batch {targetEffectiveBatch}: batch must divide it (or use Auto).
+          Switching effective batch {targetEffectiveBatch} -&gt; {value} (governor will auto-accumulate if VRAM requires).
         </div>
       )}
     </div>

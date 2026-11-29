@@ -288,9 +288,9 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Added `Auto (registry)` (`null`) option to `BatchSizeSelector` as the
     default when a model uses `batch_size: auto`, omitting `batch_size` from
     local train payloads so resumed runs keep their recorded batch.
-  - Added inline effective-batch divisibility hint when a chosen batch does
-    not divide `target_effective_batch`, and surfaced `last_refused_settings`
-    as a warning banner directly on `ModelManifoldCard`.
+  - Added inline effective-batch transition note (`Switching effective batch
+    <old> -> <new>`) when overriding a resumed run's batch size, and surfaced
+    `last_refused_settings` as a warning banner directly on `ModelManifoldCard`.
 - **Dataset Compiler Cold-Scan & Mesh Hysteresis (`CompilerPanel.tsx`,
   `useMeshSync.ts`)**:
   - Eliminated duplicate parallel `with-stats` requests on tab mount by
