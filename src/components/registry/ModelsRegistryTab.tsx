@@ -74,6 +74,8 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [banner, setBanner] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState<boolean>(false);
+  const [newMetricName, setNewMetricName] = useState<string>("");
+  const [newMetricValue, setNewMetricValue] = useState<string>("");
 
   const loadAll = useCallback(async () => {
     if (!trainingSuiteOnline) return;
@@ -256,7 +258,11 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
   const lrSchedule = ((draft.lr_schedule as Record<string, unknown> | undefined) ?? {});
   const valSuite = ((draft.validation_suite as Record<string, unknown> | undefined) ?? {});
   const ckptPolicy = ((draft.checkpoint_policy as Record<string, unknown> | undefined) ?? {});
+  const sotaTargets = ((draft.sota_targets as Record<string, unknown> | undefined) ?? {});
   const selectedDatasets = Array.isArray(draft.datasets) ? (draft.datasets as string[]) : [];
+  const exportTargets = Array.isArray(draft.export_targets)
+    ? (draft.export_targets as string[])
+    : [];
 
   return (
     <div className="registry-split-layout">
@@ -501,6 +507,93 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-canonical-fmt"
+                label="Canonical Format"
+                tooltip="Data container and ingestion paradigm expected by this model (webdataset, directory, huggingface, paired_images)."
+              />
+              <select
+                id="mod-field-canonical-fmt"
+                className="editor-select"
+                value={String(draft.canonical_format ?? "webdataset")}
+                onChange={(e) => setDraft({ ...draft, canonical_format: e.target.value })}
+              >
+                <option value="webdataset">webdataset</option>
+                <option value="directory">directory</option>
+                <option value="huggingface">huggingface</option>
+                <option value="paired_images">paired_images</option>
+              </select>
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-kaggle-accel"
+                label="Kaggle Accelerator"
+                tooltip="Preferred cloud accelerator for Kaggle fleet execution (e.g. 'GPU T4 x2', 'GPU P100', 'None', 'TPU VM v3-8')."
+              />
+              <input
+                id="mod-field-kaggle-accel"
+                type="text"
+                className="input-field"
+                value={String(draft.kaggle_accelerator ?? "GPU T4 x2")}
+                onChange={(e) => setDraft({ ...draft, kaggle_accelerator: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-val-res"
+                label="Validation Resolution (px)"
+                tooltip="Resolution used during validation passes. Leave blank or 0 to match training input resolution."
+              />
+              <input
+                id="mod-field-val-res"
+                type="number"
+                className="input-field"
+                value={draft.val_resolution ? Number(draft.val_resolution) : ""}
+                placeholder="e.g. 256"
+                onChange={(e) => {
+                  const val = e.target.value ? Number(e.target.value) : undefined;
+                  setDraft({ ...draft, val_resolution: val });
+                }}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-export-targets"
+                label="Export Targets"
+                tooltip="Comma-separated compilation export formats (e.g. pytorch_fp32, onnx_fp32, onnx_fp16, openvino_fp16, coreml)."
+              />
+              <input
+                id="mod-field-export-targets"
+                type="text"
+                className="input-field"
+                value={exportTargets.join(", ")}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    export_targets: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-academic-ref"
+                label="Academic Reference"
+                tooltip="Academic publication citation, arXiv ID, or paper URL establishing the foundation of this architecture."
+              />
+              <input
+                id="mod-field-academic-ref"
+                type="text"
+                className="input-field"
+                value={String(draft.academic_reference ?? "")}
+                placeholder="arXiv:2204.04661 or conference paper title"
+                onChange={(e) => setDraft({ ...draft, academic_reference: e.target.value })}
+              />
             </div>
           </div>
         </fieldset>
@@ -786,6 +879,195 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
                 value={Number(draft.seed ?? 42)}
                 onChange={(e) => setDraft({ ...draft, seed: Number(e.target.value) })}
               />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="registry-fieldset">
+          <legend>Benchmark Targets (sota_targets) &amp; Ratchet Metrics</legend>
+          <p className="text-secondary" style={{ fontSize: "0.85rem", marginBottom: "0.75rem" }}>
+            Define benchmark threshold objectives for this architecture. The post-training target audit and
+            monotonic ratchet evaluate all declared targets at the end of each session.
+          </p>
+          <div className="registry-targets-table-wrapper">
+            <table className="registry-targets-table" style={{ width: "100%", marginBottom: "1rem" }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: "left" }}>Metric Name</th>
+                  <th style={{ textAlign: "left" }}>SOTA Target Value</th>
+                  <th style={{ textAlign: "left" }}>Primary Ratchet</th>
+                  <th style={{ textAlign: "right" }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(sotaTargets).length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="text-muted" style={{ padding: "0.5rem" }}>
+                      No specific SOTA targets configured. Add metrics below (e.g. psnr: 34.5, box_iou: 0.72).
+                    </td>
+                  </tr>
+                ) : (
+                  Object.entries(sotaTargets).map(([mName, mVal]) => {
+                    const isPrimary = (valSuite.primary_metric ?? ckptPolicy.metric) === mName;
+                    return (
+                      <tr key={mName} style={{ borderBottom: "1px solid rgba(255, 255, 255, 0.08)" }}>
+                        <td style={{ padding: "0.4rem 0.5rem", fontWeight: 600 }}>
+                          <code>{mName}</code>
+                        </td>
+                        <td style={{ padding: "0.4rem 0.5rem" }}>
+                          <input
+                            type="number"
+                            step="any"
+                            className="input-field"
+                            style={{ width: "130px" }}
+                            value={typeof mVal === "number" ? mVal : String(mVal ?? "")}
+                            onChange={(e) => {
+                              const valNum = Number(e.target.value);
+                              const updatedTargets = {
+                                ...sotaTargets,
+                                [mName]: !Number.isNaN(valNum) ? valNum : e.target.value,
+                              };
+                              setDraft({ ...draft, sota_targets: updatedTargets });
+                            }}
+                          />
+                        </td>
+                        <td style={{ padding: "0.4rem 0.5rem" }}>
+                          <button
+                            type="button"
+                            className={`btn btn-xs ${isPrimary ? "btn-success" : "btn-secondary"}`}
+                            onClick={() => {
+                              const existingMetrics = Array.isArray(valSuite.metrics)
+                                ? (valSuite.metrics as string[])
+                                : [];
+                              const nextMetrics = existingMetrics.includes(mName)
+                                ? existingMetrics
+                                : [mName, ...existingMetrics];
+                              setDraft({
+                                ...draft,
+                                validation_suite: { ...valSuite, primary_metric: mName, metrics: nextMetrics },
+                                checkpoint_policy: { ...ckptPolicy, metric: mName },
+                              });
+                            }}
+                          >
+                            {isPrimary ? "Primary Metric" : "Set as Primary"}
+                          </button>
+                        </td>
+                        <td style={{ padding: "0.4rem 0.5rem", textAlign: "right" }}>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-danger"
+                            onClick={() => {
+                              const next = { ...sotaTargets };
+                              delete next[mName];
+                              setDraft({ ...draft, sota_targets: next });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="registry-form-grid" style={{ alignItems: "flex-end" }}>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-add-metric-name"
+                label="Add Metric Name"
+                tooltip="Metric key (e.g. psnr, ssim, lpips, fid, box_iou, ap50, ap50_95, map50, mae, plcc, srcc, sharpe)."
+              />
+              <input
+                id="mod-field-add-metric-name"
+                type="text"
+                className="input-field"
+                placeholder="e.g. psnr, ap50, mae"
+                value={newMetricName}
+                onChange={(e) => setNewMetricName(e.target.value)}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="mod-field-add-metric-val"
+                label="Target Value"
+                tooltip="Target numeric score to attain SOTA status (e.g. 0.05, 34.5, 0.72)."
+              />
+              <input
+                id="mod-field-add-metric-val"
+                type="number"
+                step="any"
+                className="input-field"
+                placeholder="e.g. 0.05"
+                value={newMetricValue}
+                onChange={(e) => setNewMetricValue(e.target.value)}
+              />
+            </div>
+            <div className="registry-field">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  const m = newMetricName.trim().toLowerCase();
+                  if (!m) return;
+                  const v = Number(newMetricValue);
+                  const updatedTargets = {
+                    ...sotaTargets,
+                    [m]: !Number.isNaN(v) && newMetricValue.trim() !== "" ? v : 0.0,
+                  };
+                  const existingMetrics = Array.isArray(valSuite.metrics)
+                    ? (valSuite.metrics as string[])
+                    : [];
+                  const nextMetrics = existingMetrics.includes(m) ? existingMetrics : [...existingMetrics, m];
+                  setDraft({
+                    ...draft,
+                    sota_targets: updatedTargets,
+                    validation_suite: {
+                      ...valSuite,
+                      metrics: nextMetrics,
+                      primary_metric: valSuite.primary_metric ?? m,
+                    },
+                    checkpoint_policy: {
+                      ...ckptPolicy,
+                      metric: ckptPolicy.metric ?? m,
+                    },
+                  });
+                  setNewMetricName("");
+                  setNewMetricValue("");
+                }}
+              >
+                + Add SOTA Target
+              </button>
+            </div>
+          </div>
+
+          <div className="registry-form-grid" style={{ marginTop: "0.75rem" }}>
+            <div className="registry-field registry-field-full">
+              <FieldLabel
+                htmlFor="mod-field-sota-note"
+                label="SOTA Targets Note"
+                tooltip="Context or academic provenance regarding the baseline threshold values for this architecture."
+              />
+              <input
+                id="mod-field-sota-note"
+                type="text"
+                className="input-field"
+                placeholder="e.g. Standard benchmark targets from original paper table"
+                value={String(draft.sota_targets_note ?? "")}
+                onChange={(e) => setDraft({ ...draft, sota_targets_note: e.target.value })}
+              />
+            </div>
+            <div className="registry-checkbox-row">
+              <input
+                id="mod-field-sota-provisional"
+                type="checkbox"
+                checked={Boolean(draft.sota_targets_provisional ?? false)}
+                onChange={(e) => setDraft({ ...draft, sota_targets_provisional: e.target.checked })}
+              />
+              <label htmlFor="mod-field-sota-provisional">SOTA Targets are Provisional</label>
+              <HelpTooltip content="Check if target metrics are preliminary estimates subject to empirical revision." />
             </div>
           </div>
         </fieldset>

@@ -695,6 +695,139 @@ export const DatasetsRegistryTab: React.FC<DatasetsRegistryTabProps> = ({
           </fieldset>
         )}
 
+        <fieldset className="registry-fieldset">
+          <legend>Dataset Metadata, Provenance &amp; Documentation</legend>
+          <div className="registry-form-grid">
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-title"
+                label="Dataset Title"
+                tooltip="Official human-readable title of the dataset as published or cited."
+              />
+              <input
+                id="ds-field-title"
+                type="text"
+                className="input-field"
+                value={String(draft.title ?? "")}
+                placeholder="e.g. DIV2K: High-Resolution Diverse Image Dataset"
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-subtitle"
+                label="Subtitle / Summary"
+                tooltip="Brief one-line summary describing the contents or focus."
+              />
+              <input
+                id="ds-field-subtitle"
+                type="text"
+                className="input-field"
+                value={String(draft.subtitle ?? "")}
+                placeholder="e.g. 1,000 2K high-resolution images for image restoration"
+                onChange={(e) => setDraft({ ...draft, subtitle: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-author"
+                label="Author / Maintainer"
+                tooltip="Individual, research laboratory, or organisation that created or curates the dataset."
+              />
+              <input
+                id="ds-field-author"
+                type="text"
+                className="input-field"
+                value={String(draft.author ?? "")}
+                placeholder="e.g. ETH Zurich CVL"
+                onChange={(e) => setDraft({ ...draft, author: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-license"
+                label="License"
+                tooltip="Legal license terms governing use and redistribution (e.g. CC-BY-4.0, MIT, Apache-2.0, Non-Commercial)."
+              />
+              <input
+                id="ds-field-license"
+                type="text"
+                className="input-field"
+                value={String(draft.license ?? "")}
+                placeholder="e.g. CC-BY-4.0"
+                onChange={(e) => setDraft({ ...draft, license: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-storage-size"
+                label="Approximate Storage Size"
+                tooltip="Estimated storage footprint on disk when compiled (e.g. 4.5 GB, 800 MB, 120 GB)."
+              />
+              <input
+                id="ds-field-storage-size"
+                type="text"
+                className="input-field"
+                value={String(draft.storage_size_approx ?? "")}
+                placeholder="e.g. 4.8 GB"
+                onChange={(e) => setDraft({ ...draft, storage_size_approx: e.target.value })}
+              />
+            </div>
+            <div className="registry-field">
+              <FieldLabel
+                htmlFor="ds-field-keywords"
+                label="Keywords (comma-separated)"
+                tooltip="Tags for search and catalog discovery (e.g. super-resolution, restoration, bicubic, 2k)."
+              />
+              <input
+                id="ds-field-keywords"
+                type="text"
+                className="input-field"
+                value={Array.isArray(draft.keywords) ? draft.keywords.join(", ") : String(draft.keywords ?? "")}
+                placeholder="e.g. super-resolution, vision, bicubic"
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    keywords: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+              />
+            </div>
+            <div className="registry-field registry-field-full">
+              <FieldLabel
+                htmlFor="ds-field-citations"
+                label="Academic Citations (comma-separated or bibtex reference)"
+                tooltip="Citations or papers to reference when publishing models trained on this dataset."
+              />
+              <input
+                id="ds-field-citations"
+                type="text"
+                className="input-field"
+                value={Array.isArray(draft.citations) ? draft.citations.join(" | ") : String(draft.citations ?? "")}
+                placeholder="e.g. Agustsson et al. NTIRE 2017 CVPRW"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const citationsArr = val.includes("|") ? val.split("|").map((s) => s.trim()).filter(Boolean) : [val.trim()].filter(Boolean);
+                  setDraft({ ...draft, citations: citationsArr });
+                }}
+              />
+            </div>
+            <div className="registry-checkbox-row">
+              <input
+                id="ds-field-is-private"
+                type="checkbox"
+                checked={Boolean(draft.is_private ?? false)}
+                onChange={(e) => setDraft({ ...draft, is_private: e.target.checked })}
+              />
+              <label htmlFor="ds-field-is-private">Private / Internal Dataset</label>
+              <HelpTooltip content="Mark true if this dataset contains proprietary, confidential, or private training data." />
+            </div>
+          </div>
+        </fieldset>
+
         {validation && (
           <div aria-live="polite">
             {validation.errors.length > 0 && (

@@ -281,6 +281,29 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.87 - Registry Studio SOTA Targets Editor & Full Parameter Coverage
+
+- **Models Registry SOTA Targets Table (`ModelsRegistryTab.tsx`)**:
+  - Replaced lone primary metric input with an interactive **Benchmark Targets
+    (`sota_targets`) & Ratchet Metrics** table.
+  - Allows operators to inspect, add, modify, or remove benchmark target
+    thresholds for any metric (`box_iou`, `ap50`, `ap50_95`, `psnr`, `ssim`,
+    `mae`, etc.).
+  - Added one-click "Set as Primary" button synchronizing
+    `validation_suite.primary_metric` and `checkpoint_policy.metric`.
+  - Exposed complete model parameters: `canonical_format`, `kaggle_accelerator`,
+    `val_resolution`, `export_targets`, `academic_reference`,
+    `sota_targets_note`, and `sota_targets_provisional`.
+- **Datasets Registry Expanded Parameters (`DatasetsRegistryTab.tsx`)**:
+  - Added metadata, provenance, and documentation fields: `title`, `subtitle`,
+    `author`, `license`, `storage_size_approx`, `keywords`, `citations`, and
+    `is_private`.
+- **Suite Config Full Coverage (`SuiteConfigTab.tsx`)**:
+  - Added full parameter controls for `training_budget` (`extension_epochs`,
+    `max_extension_epochs`), `governor` (`emergency_breakout_threshold`,
+    `sharpening_cooling_rate`, `stabilization_lock_epochs`, `logit_clamp`),
+    `execution.mode`, and Google Drive backup synchronization.
+
 ### v2.10.86 - Registry & Config Studio Polish & Configure Secrets Vault
 
 - **Cross-Platform Screen Recording (`src-tauri/src/recording/*`)**:

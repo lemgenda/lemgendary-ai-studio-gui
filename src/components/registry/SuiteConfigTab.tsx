@@ -82,9 +82,11 @@ export const SuiteConfigTab: React.FC<SuiteConfigTabProps> = ({ trainingSuiteOnl
   const fleet = section("fleet");
   const pathsCfg = section("paths");
   const defaults = section("defaults");
+  const trainingBudget = section("training_budget");
   const swa = section("swa");
   const dataCfg = section("data");
   const locality = ((dataCfg.locality as Record<string, unknown> | undefined) ?? {});
+  const execution = section("execution");
 
   const handleValidate = async (): Promise<boolean> => {
     setBanner(null);
@@ -403,6 +405,150 @@ export const SuiteConfigTab: React.FC<SuiteConfigTabProps> = ({ trainingSuiteOnl
             />
             <label htmlFor="cfg-swa-enabled">Enable SWA</label>
             <HelpTooltip content="Enable Stochastic Weight Averaging (SWA) during the final training phase to improve generalization." />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset className="registry-fieldset">
+        <legend>Budget Governance, Governor Controls &amp; Execution</legend>
+        <div className="registry-form-grid">
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-budget-ext"
+              label="Budget Extension Step (epochs)"
+              tooltip="When the epoch budget is spent and the governor reports active convergence, extend by this many epochs."
+            />
+            <input
+              id="cfg-budget-ext"
+              type="number"
+              className="input-field"
+              value={Number(trainingBudget.extension_epochs ?? 10)}
+              onChange={(e) =>
+                updateSection("training_budget", "extension_epochs", Number(e.target.value))
+              }
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-budget-max-ext"
+              label="Max Extension Epochs (0 to disable)"
+              tooltip="Upper ceiling on total auto-extended epochs across the training lifecycle. Set to 0 to disable extensions."
+            />
+            <input
+              id="cfg-budget-max-ext"
+              type="number"
+              className="input-field"
+              value={Number(trainingBudget.max_extension_epochs ?? 0)}
+              onChange={(e) =>
+                updateSection("training_budget", "max_extension_epochs", Number(e.target.value))
+              }
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-gov-breakout"
+              label="Emergency Breakout Threshold"
+              tooltip="Fractional quality drop (e.g. 0.10 for 10%) that shatters stabilization locks and recovers weights."
+            />
+            <input
+              id="cfg-gov-breakout"
+              type="number"
+              step="0.01"
+              className="input-field"
+              value={Number(governor.emergency_breakout_threshold ?? 0.10)}
+              onChange={(e) =>
+                updateSection("governor", "emergency_breakout_threshold", Number(e.target.value))
+              }
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-gov-cooling"
+              label="Sharpening Cooling Rate"
+              tooltip="Rate of exponential cooling applied to sharpening filters across epochs (e.g. 0.98)."
+            />
+            <input
+              id="cfg-gov-cooling"
+              type="number"
+              step="0.01"
+              className="input-field"
+              value={Number(governor.sharpening_cooling_rate ?? 0.98)}
+              onChange={(e) =>
+                updateSection("governor", "sharpening_cooling_rate", Number(e.target.value))
+              }
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-gov-lock-epochs"
+              label="Stabilization Lock Epochs"
+              tooltip="Epoch duration to lock learning rate and batch settings following a plateau recovery jolt."
+            />
+            <input
+              id="cfg-gov-lock-epochs"
+              type="number"
+              className="input-field"
+              value={Number(governor.stabilization_lock_epochs ?? 3)}
+              onChange={(e) =>
+                updateSection("governor", "stabilization_lock_epochs", Number(e.target.value))
+              }
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-gov-logit-clamp"
+              label="Logit Clamp Ceiling"
+              tooltip="Upper bound on classification or attention logit values to prevent numerical overflow in FP16 (e.g. 10.0)."
+            />
+            <input
+              id="cfg-gov-logit-clamp"
+              type="number"
+              step="0.5"
+              className="input-field"
+              value={Number(governor.logit_clamp ?? 10.0)}
+              onChange={(e) => updateSection("governor", "logit_clamp", Number(e.target.value))}
+            />
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-exec-mode"
+              label="Execution Mode"
+              tooltip="Suite operating mode: training (full multi-epoch loop), single_epoch_test, or vetting."
+            />
+            <select
+              id="cfg-exec-mode"
+              className="editor-select"
+              value={String(execution.mode ?? "training")}
+              onChange={(e) => updateSection("execution", "mode", e.target.value)}
+            >
+              <option value="training">training</option>
+              <option value="single_epoch_test">single_epoch_test</option>
+              <option value="vetting">vetting</option>
+            </select>
+          </div>
+          <div className="registry-field">
+            <FieldLabel
+              htmlFor="cfg-fleet-gdrive-id"
+              label="Google Drive Backup Folder ID"
+              tooltip="Google Drive folder ID used for automated cloud backup synchronization."
+            />
+            <input
+              id="cfg-fleet-gdrive-id"
+              type="text"
+              className="input-field"
+              value={String(fleet.google_drive_folder_id ?? "")}
+              onChange={(e) => updateSection("fleet", "google_drive_folder_id", e.target.value)}
+            />
+          </div>
+          <div className="registry-checkbox-row">
+            <input
+              id="cfg-fleet-gdrive-sync"
+              type="checkbox"
+              checked={Boolean(fleet.google_drive_sync ?? true)}
+              onChange={(e) => updateSection("fleet", "google_drive_sync", e.target.checked)}
+            />
+            <label htmlFor="cfg-fleet-gdrive-sync">Enable Google Drive Backup Sync</label>
+            <HelpTooltip content="Synchronize SOTA weights and training vaults to Google Drive when cloud training concludes." />
           </div>
         </div>
       </fieldset>
