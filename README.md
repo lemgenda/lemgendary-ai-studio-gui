@@ -281,6 +281,16 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.89 - Training Model Cache TTL & Stale Metrics Refresh
+
+- **Model Catalog Cache Timestamp (`src/store/useStudioStore.ts`)**:
+  - Added `cachedModelsFetchedAt: number | null` and updated `setCachedModels`
+    to record `Date.now()` on every catalog update.
+- **Stale Cache Re-fetch on Mount (`src/components/TrainingPanel.tsx`)**:
+  - Added a 60-second `MODEL_CACHE_TTL_MS` check so mounting `TrainingPanel`
+    with a stale cache automatically triggers `loadTrainingData()` instead of
+    displaying outdated `PENDING` SOTA metrics.
+
 ### v2.10.88 - Batch Size Optimization Sync & Registry UI Enhancements
 
 - **Model Registry Target Effective Batch Synchronization

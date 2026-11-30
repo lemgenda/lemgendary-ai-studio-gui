@@ -114,9 +114,13 @@ export const TrainingPanel: React.FC<TrainingPanelProps> = ({
     }
   }, []);
 
-  // Initial load on mount only: a cache refresh must not re-run it (review finding D11)
+  const MODEL_CACHE_TTL_MS = 60_000;
+
+  // Initial load on mount when cache is empty or stale: a cache refresh must not re-run it (review finding D11)
   useEffect(() => {
-    if (useStudioStore.getState().cachedModels.length === 0) {
+    const { cachedModels, cachedModelsFetchedAt } = useStudioStore.getState();
+    const isStale = cachedModelsFetchedAt === null || Date.now() - cachedModelsFetchedAt > MODEL_CACHE_TTL_MS;
+    if (cachedModels.length === 0 || isStale) {
       void loadTrainingData();
     }
     void loadKaggleData();

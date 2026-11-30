@@ -78,6 +78,7 @@ export interface StudioState {
 
   // Cached Collections (eliminates tab-switching re-fetch latency)
   cachedModels: ModelItem[];
+  cachedModelsFetchedAt: number | null;
   setCachedModels: (models: ModelItem[] | ((prev: ModelItem[]) => ModelItem[])) => void;
   cachedDatasets: DatasetItem[];
   setCachedDatasets: (datasets: DatasetItem[] | ((prev: DatasetItem[]) => DatasetItem[])) => void;
@@ -167,9 +168,11 @@ export const useStudioStore = create<StudioState>((set) => ({
   setTransferJob: (job) => set({ transferJob: job }),
 
   cachedModels: [],
+  cachedModelsFetchedAt: null,
   setCachedModels: (models) =>
     set((state) => ({
       cachedModels: typeof models === "function" ? models(state.cachedModels) : models,
+      cachedModelsFetchedAt: Date.now(),
     })),
 
   cachedDatasets: [],
