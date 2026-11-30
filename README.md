@@ -281,6 +281,21 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.88 - Batch Size Optimization Sync & Registry UI Enhancements
+
+- **Model Registry Target Effective Batch Synchronization
+  (`ModelsRegistryTab.tsx`)**:
+  - Synchronized numeric batch size input to update both `batch_size` and
+    `optimization.target_effective_batch` in `unified_models_v2.yaml`.
+  - Retained dynamic `"auto"` scaling when batch size is configured for Sawtooth
+    governor execution.
+- **Registry & Button Design System Updates (`buttons.css`,
+  `registry-studio.css`)**:
+  - Added `.btn-success` variant for primary ratchet promotion actions.
+  - Added `.registry-targets-table-wrapper`, `.registry-targets-table`,
+    `.text-secondary`, and `.text-muted` styling classes for benchmark target
+    grids.
+
 ### v2.10.87 - Registry Studio SOTA Targets Editor & Full Parameter Coverage
 
 - **Models Registry SOTA Targets Table (`ModelsRegistryTab.tsx`)**:

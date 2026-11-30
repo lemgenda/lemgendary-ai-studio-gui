@@ -808,7 +808,7 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
                 htmlFor="mod-field-batch"
                 label='Batch Size ("auto" or integer)'
                 required
-                tooltip='Per-step micro-batch size. Set to "auto" to let the Sawtooth VRAM Governor scale batch size dynamically.'
+                tooltip='Per-step micro-batch size and target effective batch. Set to "auto" to let the Sawtooth VRAM Governor scale batch size dynamically.'
               />
               <input
                 id="mod-field-batch"
@@ -817,7 +817,23 @@ export const ModelsRegistryTab: React.FC<ModelsRegistryTabProps> = ({
                 value={String(draft.batch_size ?? "auto")}
                 onChange={(e) => {
                   const v = e.target.value.trim();
-                  setDraft({ ...draft, batch_size: v === "auto" ? "auto" : Number(v) });
+                  const opt = (draft.optimization as Record<string, unknown> | undefined) ?? {};
+                  if (v === "auto") {
+                    setDraft({
+                      ...draft,
+                      batch_size: "auto",
+                    });
+                  } else {
+                    const num = Number(v);
+                    setDraft({
+                      ...draft,
+                      batch_size: num,
+                      optimization: {
+                        ...opt,
+                        target_effective_batch: num,
+                      },
+                    });
+                  }
                 }}
               />
             </div>
