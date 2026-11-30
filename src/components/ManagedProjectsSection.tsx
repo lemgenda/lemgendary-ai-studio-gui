@@ -56,9 +56,23 @@ export const ManagedProjectsSection: React.FC<ManagedProjectsSectionProps> = ({
           className="btn btn-secondary btn-toolbar-sm section-header-refresh"
           onClick={() => void handleRefreshProjects()}
           disabled={isRefreshing || isProcessing || isOffline || !envManagerOnline}
-          title="Re-reads each project's virtual environment and installed packages from the Environment Manager"
+          title={isRefreshing ? "Refreshing..." : "Refresh Projects"}
+          aria-label="Refresh Projects"
         >
-          {isRefreshing ? "Refreshing..." : "Refresh Projects"}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
         </button>
       </div>
       {refreshError && (

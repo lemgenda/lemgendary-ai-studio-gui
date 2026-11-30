@@ -82,6 +82,10 @@ export interface StudioState {
   setCachedModels: (models: ModelItem[] | ((prev: ModelItem[]) => ModelItem[])) => void;
   cachedDatasets: DatasetItem[];
   setCachedDatasets: (datasets: DatasetItem[] | ((prev: DatasetItem[]) => DatasetItem[])) => void;
+  latestVersions: Record<string, string>;
+  safeUpgradable: string[];
+  latestVersionsLoaded: boolean;
+  setPackageVersionProbe: (latestVersions: Record<string, string>, safeUpgradable: string[]) => void;
 
   // Telemetry Event Stream Buffer (with windowing to protect against DOM bloat)
   events: PipelineEvent[];
@@ -179,6 +183,16 @@ export const useStudioStore = create<StudioState>((set) => ({
   setCachedDatasets: (datasets) =>
     set((state) => ({
       cachedDatasets: typeof datasets === "function" ? datasets(state.cachedDatasets) : datasets,
+    })),
+
+  latestVersions: {},
+  safeUpgradable: [],
+  latestVersionsLoaded: false,
+  setPackageVersionProbe: (latestVersions, safeUpgradable) =>
+    set((state) => ({
+      latestVersions: { ...state.latestVersions, ...latestVersions },
+      safeUpgradable,
+      latestVersionsLoaded: true,
     })),
 
   events: [],

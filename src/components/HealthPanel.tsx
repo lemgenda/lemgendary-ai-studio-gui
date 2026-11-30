@@ -11,6 +11,7 @@ import {
 } from "../api/client";
 import { servicePort } from "../api/config";
 import { guiProjectFolder } from "../api/ecosystem";
+import { useStudioStore } from "../store/useStudioStore";
 
 interface HealthPanelProps {
   report: HealthAuditReport | null;
@@ -25,12 +26,17 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
   const [isValidating, setIsValidating] = useState<boolean>(false);
   const [maintenanceFeedback, setMaintenanceFeedback] = useState<string | null>(null);
   const [maintenanceError, setMaintenanceError] = useState<string | null>(null);
-  const [latestVersions, setLatestVersions] = useState<Record<string, string>>({});
+  const latestVersions = useStudioStore((s) => s.latestVersions);
+  const safeUpgradableList = useStudioStore((s) => s.safeUpgradable);
+  const latestVersionsLoaded = useStudioStore((s) => s.latestVersionsLoaded);
+  const setPackageVersionProbe = useStudioStore((s) => s.setPackageVersionProbe);
+  const safeUpgradable = React.useMemo(() => new Set(safeUpgradableList), [safeUpgradableList]);
   /** Destructive maintenance action waiting for confirmation. */
   const [pendingAction, setPendingAction] = useState<"purge" | null>(null);
 
-  // Probe dry-run plan on mount / report change to populate latest stable versions for PIP and NPM packages
+  // Probe dry-run plan on mount / report change if not already prefetched
   React.useEffect(() => {
+    if (useStudioStore.getState().latestVersionsLoaded) return;
     let isCancelled = false;
     const fetchLatestVersions = async () => {
       try {
@@ -47,23 +53,38 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
             safe_packages?: Array<{
               name: string;
               latest_version?: string;
+              current_version?: string;
             }>;
           }>;
         };
         const latestMap: Record<string, string> = {};
+        const safeList: string[] = [];
         if (Array.isArray(plan.projects)) {
           for (const proj of plan.projects) {
             if (Array.isArray(proj.outdated_packages)) {
               for (const pkg of proj.outdated_packages) {
                 if (pkg.name && pkg.latest_version) {
-                  latestMap[pkg.name.toLowerCase().replace(/[-_.]+/g, "-")] = pkg.latest_version;
+                  const norm = pkg.name.toLowerCase().replace(/[-_.]+/g, "-");
+                  latestMap[norm] = pkg.latest_version;
                   latestMap[pkg.name] = pkg.latest_version;
+                }
+              }
+            }
+            if (Array.isArray(proj.safe_packages)) {
+              for (const pkg of proj.safe_packages) {
+                if (pkg.name) {
+                  const norm = pkg.name.toLowerCase().replace(/[-_.]+/g, "-");
+                  safeList.push(norm, pkg.name);
+                  if (pkg.latest_version) {
+                    latestMap[norm] = pkg.latest_version;
+                    latestMap[pkg.name] = pkg.latest_version;
+                  }
                 }
               }
             }
           }
         }
-        setLatestVersions((prev) => ({ ...prev, ...latestMap }));
+        setPackageVersionProbe(latestMap, safeList);
       } catch (err) {
         console.warn("[LemGendary AI Studio] Failed to probe latest package versions:", err);
       }
@@ -72,7 +93,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
     return () => {
       isCancelled = true;
     };
-  }, [report]);
+  }, [report, setPackageVersionProbe]);
   if (!report) {
     return (
       <section className="card" aria-labelledby="health-offline-title">
@@ -232,7 +253,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
       <section className="card" aria-labelledby="drift-matrix-title">
         <div className="card-title">
           <div className="row-gap-sm">
-            <h3 id="drift-matrix-title" className="card-heading">Cross-Project Package Version Drift Matrix</h3>
+            <h3 id="drift-matrix-title" className="card-heading">Python Packages Matrix</h3>
             <HelpTooltip content="Compares package versions across all project virtual environments. Highlights version drift where different projects run conflicting dependency releases." />
           </div>
           <div className="row-gap-sm">
@@ -248,7 +269,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
 
         <div className="data-table-scroll-box">
           <table className="data-table-mono">
-            <caption className="sr-only">Cross-Project Package Version Drift Matrix comparing package versions across projects</caption>
+            <caption className="sr-only">Python Packages Matrix comparing package versions across projects</caption>
             <thead>
               <tr className="data-table-head-row">
                 <th scope="col" className="data-table-cell">Package</th>
@@ -262,8 +283,19 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                     type="button"
                     className="btn-upgrade-all"
                     onClick={() => handleSafeUpdate(false)}
-                    disabled={isUpdating}
-                    title="Upgrade all outdated packages across Python virtual environments"
+                    disabled={
+                      isUpdating ||
+                      !report.version_drift.some((drift) => {
+                        const norm = drift.package_name.toLowerCase().replace(/[-_.]+/g, "-");
+                        const upg = drift.upgrades
+                          ? Object.values(drift.upgrades).find((u) => u.latest)
+                          : undefined;
+                        const lat = upg?.latest || latestVersions[norm] || latestVersions[drift.package_name] || "-";
+                        const outdated = Object.values(drift.versions).some((v) => Boolean(v && lat !== "-" && v !== lat));
+                        return outdated && (safeUpgradable.size === 0 || safeUpgradable.has(norm) || safeUpgradable.has(drift.package_name));
+                      })
+                    }
+                    title="Upgrade all safely upgradable packages across Python virtual environments"
                   >
                     {isUpdating ? "Upgrading..." : "Upgrade All"}
                   </button>
@@ -277,11 +309,12 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                 const upgradeItem = drift.upgrades
                   ? Object.values(drift.upgrades).find((u) => u.latest)
                   : undefined;
+                const installedFallback = Object.values(drift.versions).find(Boolean) || "-";
                 const latest =
                   upgradeItem?.latest ||
                   latestVersions[normalizedPkg] ||
                   latestVersions[drift.package_name] ||
-                  "-";
+                  (latestVersionsLoaded ? installedFallback : "-");
 
                 // Check if any installed version is lower than latest
                 const isOutdated = Object.values(drift.versions).some((ver) => {
@@ -322,7 +355,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                       </div>
                     </td>
                     <td className="data-table-cell">
-                      {isOutdated && (
+                      {isOutdated ? (
                         <button
                           type="button"
                           className="btn-upgrade-row"
@@ -332,7 +365,17 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                         >
                           {updatingPackage === drift.package_name ? "Upgrading..." : "Upgrade"}
                         </button>
-                      )}
+                      ) : drift.has_drift ? (
+                        <button
+                          type="button"
+                          className="btn-upgrade-row"
+                          onClick={() => handleSafeUpdate(false, undefined, drift.package_name)}
+                          disabled={isUpdating}
+                          aria-label={`Sync ${drift.package_name} across projects`}
+                        >
+                          {updatingPackage === drift.package_name ? "Syncing..." : "Sync"}
+                        </button>
+                      ) : null}
                     </td>
                   </tr>
                 );
@@ -342,16 +385,54 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
         </div>
       </section>
 
-      {guiProject && (
+      {guiProject && (() => {
+        const envNpmStatus = report.npm_packages?.find((n) => n.location.includes("env-manager"));
+        const guiNpmStatus = report.npm_packages?.find((n) => n.location.includes("studio-gui"));
+        const envPkgMap: Record<string, { ver: string; latest?: string | null; isDev?: boolean }> = {};
+        if (envNpmStatus?.detailed_packages) {
+          for (const d of envNpmStatus.detailed_packages) {
+            if (d.installed_version) {
+              envPkgMap[d.name] = { ver: d.installed_version, latest: d.latest_version, isDev: d.is_dev };
+            }
+          }
+        }
+        const guiDetailMap: Record<string, { latest?: string | null; isDev?: boolean }> = {};
+        if (guiNpmStatus?.detailed_packages) {
+          for (const d of guiNpmStatus.detailed_packages) {
+            guiDetailMap[d.name] = { latest: d.latest_version, isDev: d.is_dev };
+          }
+        }
+        const allNpmPkgs = Array.from(
+          new Set([...Object.keys(guiProject.installed_packages), ...Object.keys(envPkgMap)])
+        ).sort();
+        const hasNpmDrift = allNpmPkgs.some((pkg) => {
+          const gVer = guiProject.installed_packages[pkg];
+          const eVer = envPkgMap[pkg]?.ver;
+          return Boolean(gVer && eVer && gVer !== eVer);
+        });
+        const hasSafeNpmUpgrades = allNpmPkgs.some((pkg) => {
+          const gVer = guiProject.installed_packages[pkg];
+          const eVer = envPkgMap[pkg]?.ver;
+          const lat =
+            guiDetailMap[pkg]?.latest ||
+            envPkgMap[pkg]?.latest ||
+            latestVersions[pkg] ||
+            latestVersions[pkg.toLowerCase()] ||
+            "-";
+          const outdated = lat !== "-" && ((gVer && gVer !== lat) || (eVer && eVer !== lat));
+          return outdated && (safeUpgradable.size === 0 || safeUpgradable.has(pkg) || safeUpgradable.has(pkg.toLowerCase()));
+        });
+
+        return (
         <section className="card" aria-labelledby="gui-dependencies-title">
           <div className="card-title">
             <div className="row-gap-sm">
-              <h3 id="gui-dependencies-title" className="card-heading">Desktop GUI Project Packages (NPM)</h3>
-              <HelpTooltip content="Node.js and Tauri ecosystem packages managed via package.json. Desktop UI runs independently of Python virtual environments." />
+              <h3 id="gui-dependencies-title" className="card-heading">NPM Packages Matrix</h3>
+              <HelpTooltip content="Node.js and Tauri ecosystem packages managed via package.json across lemgendary-ai-studio-gui and lemgendary-env-manager." />
             </div>
             <div className="row-gap-sm">
-              <span className={`badge ${guiProject.is_healthy ? "badge-success" : "badge-error"}`}>
-                {guiProject.is_healthy ? "NODE_MODULES READY" : "ATTENTION REQUIRED"}
+              <span className={`badge ${!guiProject.is_healthy ? "badge-error" : hasNpmDrift ? "badge-warning" : "badge-success"}`}>
+                {!guiProject.is_healthy ? "ATTENTION REQUIRED" : hasNpmDrift ? "VERSION DRIFT OBSERVED" : "NODE_MODULES READY"}
               </span>
               <HelpTooltip content={guiProject.is_healthy ? "All direct and dev dependencies installed in node_modules." : "node_modules missing or incomplete. Run npm install to resolve."} />
             </div>
@@ -372,13 +453,14 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
             </div>
           </div>
 
-          {Object.keys(guiProject.installed_packages).length > 0 && (
+          {allNpmPkgs.length > 0 && (
             <div className="data-table-scroll-box-lg">
               <table className="data-table-mono">
                 <thead>
                   <tr className="data-table-head-row">
                     <th scope="col" className="data-table-cell">Package Name</th>
-                    <th scope="col" className="data-table-cell">Installed Version</th>
+                    <th scope="col" className="data-table-cell">lemgendary-ai-studio-gui</th>
+                    <th scope="col" className="data-table-cell">lemgendary-env-manager</th>
                     <th scope="col" className="data-table-cell">Latest Version</th>
                     <th scope="col" className="data-table-cell">Category</th>
                     <th scope="col" className="data-table-cell">Status</th>
@@ -387,8 +469,8 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                         type="button"
                         className="btn-upgrade-all"
                         onClick={() => handleSafeUpdate(false, guiProject.name)}
-                        disabled={isUpdating}
-                        title="Upgrade all outdated NPM packages in the Desktop GUI project"
+                        disabled={isUpdating || !hasSafeNpmUpgrades}
+                        title="Upgrade all safely upgradable NPM packages"
                       >
                         {isUpdating ? "Upgrading..." : "Upgrade All"}
                       </button>
@@ -396,29 +478,47 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(guiProject.installed_packages).map(([pkg, ver]) => {
-                    const latest = latestVersions[pkg] || latestVersions[pkg.toLowerCase()] || "-";
-                    const isOutdated = latest !== "-" && latest !== ver;
+                  {allNpmPkgs.map((pkg) => {
+                    const guiVer = guiProject.installed_packages[pkg] || "-";
+                    const envVer = envPkgMap[pkg]?.ver || "-";
+                    const npmFallback = guiVer !== "-" ? guiVer : envVer;
+                    const latest =
+                      guiDetailMap[pkg]?.latest ||
+                      envPkgMap[pkg]?.latest ||
+                      latestVersions[pkg] ||
+                      latestVersions[pkg.toLowerCase()] ||
+                      (latestVersionsLoaded ? npmFallback : "-");
+                    const isOutdated =
+                      latest !== "-" &&
+                      ((guiVer !== "-" && guiVer !== latest) || (envVer !== "-" && envVer !== latest));
+                    const hasDrift = guiVer !== "-" && envVer !== "-" && guiVer !== envVer;
+                    const isDev =
+                      guiDetailMap[pkg]?.isDev ??
+                      envPkgMap[pkg]?.isDev ??
+                      (pkg.startsWith("@types") || pkg.includes("eslint") || pkg === "typescript" || pkg === "vite" || pkg === "vitest");
 
                     return (
                       <tr key={pkg} className="data-table-row">
                         <th scope="row" className="data-table-th-key">
                           {pkg}
                         </th>
-                        <td className="data-table-td-secondary">{ver}</td>
+                        <td className="data-table-td-secondary">{guiVer}</td>
+                        <td className="data-table-td-secondary">{envVer}</td>
                         <td className="data-table-td-secondary">{latest}</td>
                         <td className="data-table-td-muted">
-                          {pkg.startsWith("@types") || pkg.includes("eslint") || pkg === "typescript" || pkg === "vite" || pkg === "vitest" ? "Dev Dependency" : "Production Dependency"}
+                          {isDev ? "Dev Dependency" : "Production Dependency"}
                         </td>
                         <td className="data-table-cell">
                           {isOutdated ? (
                             <span className="badge badge-orange">Upgrade</span>
                           ) : (
-                            <span className="badge badge-success">INSTALLED</span>
+                            <span className={`badge ${hasDrift ? "badge-warning" : "badge-success"}`}>
+                              {hasDrift ? "DRIFT" : "INSTALLED"}
+                            </span>
                           )}
                         </td>
                         <td className="data-table-cell">
-                          {isOutdated && (
+                          {isOutdated ? (
                             <button
                               type="button"
                               className="btn-upgrade-row"
@@ -428,7 +528,17 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                             >
                               {updatingPackage === pkg ? "Upgrading..." : "Upgrade"}
                             </button>
-                          )}
+                          ) : hasDrift ? (
+                            <button
+                              type="button"
+                              className="btn-upgrade-row"
+                              onClick={() => handleSafeUpdate(false, guiProject.name, pkg)}
+                              disabled={isUpdating}
+                              aria-label={`Sync ${pkg} across NPM projects`}
+                            >
+                              {updatingPackage === pkg ? "Syncing..." : "Sync"}
+                            </button>
+                          ) : null}
                         </td>
                       </tr>
                     );
@@ -438,7 +548,8 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
             </div>
           )}
         </section>
-      )}
+        );
+      })()}
 
       {/* ─── ECOSYSTEM MAINTENANCE & GOVERNANCE ACTIONS ─── */}
       <section className="card" aria-labelledby="maintenance-actions-title">

@@ -281,6 +281,39 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.91 - Oxlint & TypeScript 7 Native Type-Aware Linting Migration
+
+- **ESLint to Oxlint Migration (`package.json`, `.oxlintrc.json`)**:
+  - Installed `oxlint` and `oxlint-tsgolint@7`, migrated ESLint flat config via
+    `@oxlint/migrate --type-aware --replace-eslint-comments`, and removed
+    `eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `typescript-eslint`,
+    `@typescript-eslint/parser`, `@typescript-eslint/eslint-plugin`, and
+    `eslint.config.*`.
+  - Updated `lint` and `lint:fix` scripts to use `oxlint --type-aware`.
+
+### v2.10.90 - Health Matrices, Docs Panel Layout, Icon Toolbars & NPM Upgrades
+
+- **Health Panel Matrices & Prefetch (`HealthPanel.tsx`, `useStudioStore.ts`,
+  `App.tsx`, `components.css`)**:
+  - Renamed drift matrix to `Python Packages Matrix` and GUI NPM card to
+    `NPM Packages Matrix` with `lemgendary-ai-studio-gui` and
+    `lemgendary-env-manager` columns, drift detection, and `Sync` row actions.
+  - Added background latest-version prefetch when `envManager` comes online,
+    disabled `Upgrade All` when no safe upgrades exist, and made table headers
+    sticky.
+- **Documentation Panel Layout (`DocumentationPanel.tsx`, `panels.css`)**:
+  - Removed the duplicate header bar and card wrapper so the documentation
+    iframe renders directly on the panel with a single scrollbar.
+- **Icon-Only Toolbar Buttons (`ManagedProjectsSection.tsx`,
+  `TrainingToolbar.tsx`)**:
+  - Replaced `Refresh Projects`, `Refresh Models`, and `Suite Config` text
+    labels with inline SVG refresh and gear icons, keeping labels as hover
+    tooltips.
+- **NPM Dependency Upgrades (`package.json`, `package-lock.json`)**:
+  - Upgraded `@tauri-apps/api` (2.13.0), `@tauri-apps/cli` (2.13.0), `eslint`
+    (10.16.0), `@eslint/js` (10.0.1), `eslint-plugin-react-hooks` (7.1.1), and
+    `typescript` (7.0.2).
+
 ### v2.10.89 - Training Model Cache TTL & Stale Metrics Refresh
 
 - **Model Catalog Cache Timestamp (`src/store/useStudioStore.ts`)**:

@@ -19,6 +19,7 @@ import { isCompilerEvent } from "./api/client";
 import { workspaceTabTitle } from "./navigation/workspaceTabs";
 import { FALLBACK_PROJECTS } from "./app/fallbackProjects";
 import { useMeshSync } from "./app/useMeshSync";
+import { triggerSafeUpdate } from "./api/client";
 import { useServiceControls } from "./app/useServiceControls";
 import { usePipelineControls } from "./app/usePipelineControls";
 import { LiveLogPanel, LivePipelinePanel, LivePipelineStepCards } from "./app/liveViews";
@@ -36,6 +37,49 @@ export const App: React.FC = () => {
   const closeModal = useStudioStore((s) => s.closeModal);
 
   const { loadData, refreshMeshStatus, lastUpdated, refreshError, setRefreshError } = useMeshSync();
+
+  React.useEffect(() => {
+    if (!meshStatus.envManager || useStudioStore.getState().latestVersionsLoaded) return;
+    let cancelled = false;
+    void triggerSafeUpdate(true)
+      .then((res) => {
+        if (cancelled || !res.plan) return;
+        const plan = res.plan as {
+          projects?: Array<{
+            outdated_packages?: Array<{ name: string; latest_version?: string }>;
+            safe_packages?: Array<{ name: string; latest_version?: string }>;
+          }>;
+        };
+        const latestMap: Record<string, string> = {};
+        const safeList: string[] = [];
+        if (Array.isArray(plan.projects)) {
+          for (const proj of plan.projects) {
+            for (const pkg of proj.outdated_packages ?? []) {
+              if (pkg.name && pkg.latest_version) {
+                latestMap[pkg.name.toLowerCase().replace(/[-_.]+/g, "-")] = pkg.latest_version;
+                latestMap[pkg.name] = pkg.latest_version;
+              }
+            }
+            for (const pkg of proj.safe_packages ?? []) {
+              if (pkg.name) {
+                safeList.push(pkg.name.toLowerCase().replace(/[-_.]+/g, "-"), pkg.name);
+                if (pkg.latest_version) {
+                  latestMap[pkg.name.toLowerCase().replace(/[-_.]+/g, "-")] = pkg.latest_version;
+                  latestMap[pkg.name] = pkg.latest_version;
+                }
+              }
+            }
+          }
+        }
+        useStudioStore.getState().setPackageVersionProbe(latestMap, safeList);
+      })
+      .catch(() => {
+        // HealthPanel will retry if needed
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [meshStatus.envManager]);
   const { startingServiceId, stoppingServiceId, handleStartService, handleStopService, handleStartAllServices } =
     useServiceControls({ refreshMeshStatus, loadData, setRefreshError });
   const { handleRunPipeline, handleReconcileProject, handleRunPipelineStep } = usePipelineControls({ setRefreshError });
