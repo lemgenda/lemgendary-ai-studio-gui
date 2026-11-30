@@ -295,6 +295,9 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Added `.registry-targets-table-wrapper`, `.registry-targets-table`,
     `.text-secondary`, and `.text-muted` styling classes for benchmark target
     grids.
+- **Cross-Platform Frame Decoding Warning Suppression (`image_decode.rs`)**:
+  - Silenced dead-code warnings on Windows for platform-specific macOS and
+    Linux frame decoders (`decode_bmp_to_frame`, `decode_ppm_to_frame`).
 
 ### v2.10.87 - Registry Studio SOTA Targets Editor & Full Parameter Coverage
 

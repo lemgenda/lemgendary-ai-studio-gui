@@ -16,6 +16,7 @@
 
 pub mod commands;
 pub mod encoder;
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 pub mod image_decode;
 pub mod platform;
 pub mod recorder;
