@@ -281,6 +281,15 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.92 - HealthPanel Semver Fix, Tauri 2.13.0 & ESLint 10.16.0
+
+- **NPM Health Matrix (`src/components/HealthPanel.tsx`)**:
+  - Picked the highest semver between `guiVer` and `envVer` for `npmFallback`
+    and used semver `<` comparison for `isOutdated`.
+- **Dependencies (`package.json`, `src-tauri/Cargo.toml`)**:
+  - Upgraded `eslint` to `^10.16.0`, `@vitejs/plugin-react` to `^6.3.1`,
+    `globals` to `^17.15.0`, `vite` to `^8.4.1`, and `tauri` crate to `2.13.0`.
+
 ### v2.10.91 - Oxlint & TypeScript 7 Native Type-Aware Linting Migration
 
 - **ESLint to Oxlint Migration (`package.json`, `.oxlintrc.json`)**:

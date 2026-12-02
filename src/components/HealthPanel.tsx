@@ -481,7 +481,23 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                   {allNpmPkgs.map((pkg) => {
                     const guiVer = guiProject.installed_packages[pkg] || "-";
                     const envVer = envPkgMap[pkg]?.ver || "-";
-                    const npmFallback = guiVer !== "-" ? guiVer : envVer;
+                    const cmpSemver = (a: string, b: string): number => {
+                      const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
+                      const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
+                      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                        const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+                        if (diff !== 0) return diff;
+                      }
+                      return 0;
+                    };
+                    const npmFallback =
+                      guiVer !== "-" && envVer !== "-"
+                        ? cmpSemver(guiVer, envVer) >= 0
+                          ? guiVer
+                          : envVer
+                        : guiVer !== "-"
+                          ? guiVer
+                          : envVer;
                     const latest =
                       guiDetailMap[pkg]?.latest ||
                       envPkgMap[pkg]?.latest ||
@@ -490,7 +506,8 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                       (latestVersionsLoaded ? npmFallback : "-");
                     const isOutdated =
                       latest !== "-" &&
-                      ((guiVer !== "-" && guiVer !== latest) || (envVer !== "-" && envVer !== latest));
+                      ((guiVer !== "-" && cmpSemver(guiVer, latest) < 0) ||
+                        (envVer !== "-" && cmpSemver(envVer, latest) < 0));
                     const hasDrift = guiVer !== "-" && envVer !== "-" && guiVer !== envVer;
                     const isDev =
                       guiDetailMap[pkg]?.isDev ??
