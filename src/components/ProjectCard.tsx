@@ -52,7 +52,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       </div>
 
       <div className="metric-row">
-        <span className="metric-label">{project.name.includes("gui") ? "Installed / Direct Deps" : "Installed / Required"}</span>
+        <span className="metric-label">Installed / Direct Deps</span>
         <span className="metric-value">
           {isOffline ? "-- / --" : `${project.total_installed} / ${project.total_required}`}
         </span>

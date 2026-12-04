@@ -283,6 +283,9 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ### v2.10.93 - 2026-12-04 - LLM Export Binaries Tooltip
 
+- **Project Card Label (`src/components/ProjectCard.tsx`)**:
+  - Unified the dependency count label to `Installed / Direct Deps` across all
+    project cards instead of `Installed / Required` on Python cards.
 - **Export Binaries Tooltip (`src/components/training/ModelCardActions.tsx`)**:
   - Updated the `Export Binaries` button tooltip to mention merged PyTorch
     FP16/FP32 and ONNX INT8/FP16/FP32 deployment binaries when
