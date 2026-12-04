@@ -229,7 +229,11 @@ export const ModelCardActions: React.FC<ModelCardActionsProps> = ({
         className="btn btn-secondary"
         onClick={() => onExportModel(m.key)}
         disabled={isBusy || !trainingSuiteOnline}
-        title="Compiles model checkpoint into ONNX FP32/FP16 and TorchScript deployment binaries"
+        title={
+          m.category === "llm"
+            ? "Compiles LLM checkpoint into merged PyTorch FP16/FP32 and ONNX INT8/FP16/FP32 deployment binaries"
+            : "Compiles model checkpoint into ONNX FP32/FP16 and TorchScript deployment binaries"
+        }
         icon={
           <CardIcon>
             <polyline points="16 16 12 12 8 16" />

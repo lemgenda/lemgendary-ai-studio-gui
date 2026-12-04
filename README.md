@@ -281,6 +281,13 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### v2.10.93 - 2026-12-04 - LLM Export Binaries Tooltip
+
+- **Export Binaries Tooltip (`src/components/training/ModelCardActions.tsx`)**:
+  - Updated the `Export Binaries` button tooltip to mention merged PyTorch
+    FP16/FP32 and ONNX INT8/FP16/FP32 deployment binaries when
+    `m.category === "llm"`.
+
 ### v2.10.92 - HealthPanel Semver Fix, Tauri 2.13.0 & ESLint 10.16.0
 
 - **NPM Health Matrix (`src/components/HealthPanel.tsx`)**:
