@@ -281,7 +281,22 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
-### v2.10.93 - 2026-12-04 - LLM Export Binaries Tooltip
+### [v2.10.94] - 2026-12-09
+
+#### Features & Architecture
+
+- **[FEAT] Ecosystem & Health: AILemGend & Upgrade Badges**
+  (`src/components/HealthPanel.tsx`)
+  - **Mechanism**: Synced `AILemGend` into `src/generated/ecosystem.json` and
+    updated both Python and NPM matrix badges to surface `UPGRADES AVAILABLE`
+    (`badge-warning`) when newer package versions exist.
+  - **Control Planes**: GUI `HealthPanel` (`drift-matrix-title`,
+    `gui-dependencies-title`)
+  - **Invariants & Config**: Preserves `VERSION DRIFT OBSERVED` and
+    `ATTENTION REQUIRED` precedence over `UPGRADES AVAILABLE`.
+  - **Status**: `ACTIVE`
+
+### [v2.10.93] - 2026-12-04
 
 - **Project Card Label (`src/components/ProjectCard.tsx`)**:
   - Unified the dependency count label to `Installed / Direct Deps` across all
@@ -291,7 +306,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     FP16/FP32 and ONNX INT8/FP16/FP32 deployment binaries when
     `m.category === "llm"`.
 
-### v2.10.92 - HealthPanel Semver Fix, Tauri 2.13.0 & ESLint 10.16.0
+### [v2.10.92]
 
 - **NPM Health Matrix (`src/components/HealthPanel.tsx`)**:
   - Picked the highest semver between `guiVer` and `envVer` for `npmFallback`
@@ -300,7 +315,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Upgraded `eslint` to `^10.16.0`, `@vitejs/plugin-react` to `^6.3.1`,
     `globals` to `^17.15.0`, `vite` to `^8.4.1`, and `tauri` crate to `2.13.0`.
 
-### v2.10.91 - Oxlint & TypeScript 7 Native Type-Aware Linting Migration
+### [v2.10.91]
 
 - **ESLint to Oxlint Migration (`package.json`, `.oxlintrc.json`)**:
   - Installed `oxlint` and `oxlint-tsgolint@7`, migrated ESLint flat config via
@@ -310,7 +325,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     `eslint.config.*`.
   - Updated `lint` and `lint:fix` scripts to use `oxlint --type-aware`.
 
-### v2.10.90 - Health Matrices, Docs Panel Layout, Icon Toolbars & NPM Upgrades
+### [v2.10.90]
 
 - **Health Panel Matrices & Prefetch (`HealthPanel.tsx`, `useStudioStore.ts`,
   `App.tsx`, `components.css`)**:
@@ -333,7 +348,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     (10.16.0), `@eslint/js` (10.0.1), `eslint-plugin-react-hooks` (7.1.1), and
     `typescript` (7.0.2).
 
-### v2.10.89 - Training Model Cache TTL & Stale Metrics Refresh
+### [v2.10.89]
 
 - **Model Catalog Cache Timestamp (`src/store/useStudioStore.ts`)**:
   - Added `cachedModelsFetchedAt: number | null` and updated `setCachedModels`
@@ -343,7 +358,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     with a stale cache automatically triggers `loadTrainingData()` instead of
     displaying outdated `PENDING` SOTA metrics.
 
-### v2.10.88 - Batch Size Optimization Sync & Registry UI Enhancements
+### [v2.10.88]
 
 - **Model Registry Target Effective Batch Synchronization
   (`ModelsRegistryTab.tsx`)**:
@@ -361,7 +376,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Silenced dead-code warnings on Windows for platform-specific macOS and
     Linux frame decoders (`decode_bmp_to_frame`, `decode_ppm_to_frame`).
 
-### v2.10.87 - Registry Studio SOTA Targets Editor & Full Parameter Coverage
+### [v2.10.87]
 
 - **Models Registry SOTA Targets Table (`ModelsRegistryTab.tsx`)**:
   - Replaced lone primary metric input with an interactive **Benchmark Targets
@@ -384,7 +399,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     `sharpening_cooling_rate`, `stabilization_lock_epochs`, `logit_clamp`),
     `execution.mode`, and Google Drive backup synchronization.
 
-### v2.10.86 - Registry & Config Studio Polish & Configure Secrets Vault
+### [v2.10.86]
 
 - **Cross-Platform Screen Recording (`src-tauri/src/recording/*`)**:
   - Added native per-window `FrameSource` backends for macOS
@@ -427,7 +442,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     viewport/modal edge-aware tooltip auto-flip and horizontal alignment in
     `HelpTooltip.tsx` and `src/styles/tooltip.css`.
 
-### v2.10.85 - CompilerPanel Reload-Storm & Transient-Offline Guard
+### [v2.10.85]
 
 - **Expanded Card First-Slot Pinning (`src/hooks/useMasonryFlip.ts`,
   `src/components/TrainingPanel.tsx`, `src/components/CompilerPanel.tsx`)**:
@@ -447,7 +462,7 @@ lem-env validate --project lemgendary-ai-studio-gui
     re-trigger catalog fetches nor wipe already-loaded manifold cards, while
     `false -> true` transitions reload cleanly.
 
-### v2.10.84 - Ecosystem Snapshot & Documentation Alignment
+### [v2.10.84]
 
 - **Ecosystem Snapshot Sync (`src/generated/ecosystem.json`)**:
   - Synchronized bundled ecosystem snapshot with `lemgendary-env-manager`
@@ -457,7 +472,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Updated React 19, 6-panel navigation (`tab-docs` embedded Documentation
     Hub), 48 whitepapers count, and Dataset Compiler port `8150`.
 
-### v2.10.83 - Telemetry ANSI Escape Control Stripping Guard
+### [v2.10.83]
 
 - **Telemetry Control Character Cleanup (`src/api/telemetry.ts`)**:
   - Guarded leftover ANSI erase-in-line escape regex (`[K`) with a negative
@@ -467,7 +482,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   - Added unit test cases verifying preservation of `[KAGGLE]` telemetry tags
     while continuing to strip standalone ANSI control characters.
 
-### v2.10.82 - UI/UX Audit Improvements, Dismissible Error States & WCAG Compliance
+### [v2.10.82]
 
 - **Dataset Compiler Dismissible Notification Banners
   (`src/components/compiler/useCompilationForm.ts`,
@@ -483,7 +498,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   Added automated test coverage verifying dismiss actions and accessible ARIA
   attributes on validation banners.
 
-### v2.10.81 - Dependency Version Synchronization
+### [v2.10.81]
 
 - **Registry & Config Studio 7th Sidebar Tab (`src/components/registry/`,
   `src/api/registryClient.ts`, `src/api/registryTypes.ts`,
@@ -498,7 +513,7 @@ lem-env validate --project lemgendary-ai-studio-gui
 - **NPM Package Manifest Updates (`package.json`)**: Synchronized
   `@types/node==26.6.11`, `@types/react==19.3.3`, and `vite==8.4.0`.
 
-### v2.10.80 - Masonry Column Minimum Width & Metric Wrapping Hardening
+### [v2.10.80]
 
 - Upgraded package(s) for the lemgendary-ai-studio-gui.
 
@@ -515,7 +530,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   parameter numbers and unit indicators (`\u00A0M`) preventing single-character
   line wrapping.
 
-### v2.10.79 - Staggered Card Transitions Without Sliding Animations
+### [v2.10.79]
 
 - **Staggered Disappear & Appear Engine (`src/hooks/useMasonryFlip.ts`)**:
   Replaced continuous sliding physics with sequential 1-by-1 disappearance
@@ -527,7 +542,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   Added automated tests verifying column bin-packing distribution, transition
   timer schedules, and DOM lifecycle cleanup.
 
-### v2.10.78 - Shortest-Column Masonry Layout with GPU-Accelerated FLIP Reflow
+### [v2.10.78]
 
 - **Safe Toolchain Package Upgrades (`package.json`)**: Upgraded
   `@axe-core/react` to `^4.14.1`, `@types/node` to `^26.6.7`, and `@types/react`
@@ -553,7 +568,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   ensure graceful fallback and flawless test execution under Node.js/jsdom
   test runners and Tauri WebView environments.
 
-### v2.10.77 - Native Sidecar Teardown On App Exit & Ghost Process Prevention
+### [v2.10.77]
 
 - **React 19, Vite 8 & Tooling Ecosystem Upgrade (`package.json`,
   `src/components/common/Modal.tsx`)**:
@@ -578,7 +593,7 @@ lem-env validate --project lemgendary-ai-studio-gui
 - **Regression Tests**: Added unit tests covering desktop invoke execution and
   browser HTTP delegation in `sidecarRouting.test.ts`.
 
-### v2.10.76 - Terminal Upload Completion & Active Progress Dismissal
+### [v2.10.76]
 
 - Upgraded 9 package(s) for the lemgendary-ai-studio-gui.
 - **Cloud Upload & Sync Terminal Detection (`src/api/telemetry.ts`)**: Added
@@ -594,7 +609,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   regression test confirming the active Radix progress bar is removed from the
   DOM when a model upload completes successfully.
 
-### v2.10.75 - Complete Elimination Of Inline CSS & Modular Stylesheets
+### [v2.10.75]
 
 - **Zero Inline Styles (`src/components/`, `src/utils/clipboard.ts`)**:
   Eliminated all inline `style={{ ... }}` attributes, `style`/`tabStyle`
@@ -616,7 +631,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   `cssClassCoverage.test.ts`), `eslint --max-warnings 0`, TypeScript
   type-checking, and production Vite build with zero errors or warnings.
 
-### v2.10.74 - Unified Card Containers, True Masonry Layout & Nav Polish
+### [v2.10.74]
 
 - **Unified Card Containers (`TrainingPanel.tsx`, `layout.css`)**: Standardized
   the Model Training panel to wrap both the training toolbar and model grid
@@ -635,7 +650,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   Documentation Hub` (`#sidebar-btn-docs-hub`) into the left sidebar navigation
   menu directly between `tab-training` and `tab-pipeline`.
 
-### v2.10.73 - Navigation Menu Rearrangement & Control Modernization
+### [v2.10.73]
 
 - **Header Simplification (`Header.tsx`)**: Removed action buttons and the
   Refresh Audit button and its help tooltip from the top header entirely. The
@@ -649,7 +664,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   Updated test shells to wire the action triggers through `Sidebar` rather than
   `Header`. All 52 Vitest test files pass with 338 passing tests.
 
-### v2.10.72 - Model Registry Compact Masonry Grid & Single-Card Accordion
+### [v2.10.72]
 
 - **Grid Alignment (`TrainingPanel.tsx`, `layout.css`)**: Switched Model
   Cards Grid from generic `.card-grid` to `.card-grid-models` with
@@ -663,7 +678,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   time; clicking to expand a card automatically collapses any previously open
   card, allowing all sibling cards to smoothly realign in the masonry grid.
 
-### v2.10.71 - Autonomous LLM Yield Strategy Indicator
+### [v2.10.71]
 
 - **Dataset Compilation Form (`StandardCompileForm.tsx`,
   `DatasetCompilationForm.tsx`, `useCompilationForm.ts`, `datasets.ts`)**:
@@ -671,7 +686,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   read-only `Yield Strategy: Autonomous Source Analysis` indicator and removed
   `target_samples` from `QuickCompilePayload`.
 
-### v2.10.70 - Compilation Preset Auto-Sync On Manifold Change
+### [v2.10.70]
 
 - **Preset Options Resilience (`PresetOptions.tsx`)**: Enhanced
   `<PresetOptions>` with `selectedPreset` awareness so that selected or
@@ -693,7 +708,7 @@ lem-env validate --project lemgendary-ai-studio-gui
   JSONL, and immediate preset synchronization when changing the target
   manifold dropdown.
 
-### v2.10.69 - Smart Presets, 70% Workers And Task-Specific Compile Controls
+### [v2.10.69]
 
 Matches Dataset Compiler v16.9.111 (`api/models.py`, `api/gui_compile.py`).
 
@@ -729,7 +744,7 @@ Matches Dataset Compiler v16.9.111 (`api/models.py`, `api/gui_compile.py`).
   that any commit modifying functional source files must update `README.md` with
   a changelog entry, or the commit will fail and be blocked.
 
-### v2.10.68 - Kaggle Launch Clone Refs And Session Window
+### [v2.10.68]
 
 Matches Training Suite v16.9.210 (`openapi.json`).
 
@@ -758,7 +773,7 @@ Matches Training Suite v16.9.210 (`openapi.json`).
   rules, forwarding, omission when empty, inline messages and launch
   blocking.
 
-### v2.10.67 - Override Frozen Settings Toggle, Resume Refusal Display
+### [v2.10.67]
 
 Matches Training Suite v16.9.187 and v16.9.198 (`openapi.json`).
 
@@ -786,7 +801,7 @@ Matches Training Suite v16.9.187 and v16.9.198 (`openapi.json`).
   `QuickTrainRequest` against `../lemgendary-training-suite/openapi.json`;
   parser, card, modal, action and panel tests.
 
-### v2.10.66 - Kaggle Auto-Resume Options, Card Job Outcomes, Owner Fallback
+### [v2.10.66]
 
 Matches Training Suite v16.9.182 (`openapi.json`).
 
@@ -810,7 +825,7 @@ Matches Training Suite v16.9.182 (`openapi.json`).
   fields against `../lemgendary-training-suite/openapi.json`; modal,
   action, panel and text tests.
 
-### v2.10.65 - Kaggle Training Backend Contract
+### [v2.10.65]
 
 Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 
@@ -859,7 +874,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   poll interval default and minimum and the request fields with
   `../lemgendary-training-suite/openapi.json`; new modal and text tests.
 
-### v2.10.64 - Dataset Compiler Kaggle Credential Sources
+### [v2.10.64]
 
 - **Kaggle status (`KaggleStatusResponse`, `useKaggleIngestionSources.ts`)**:
   Dataset Compiler v16.9.92 reports `environment_variables`,
@@ -867,7 +882,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `user_kaggle_json` (legacy `kaggle.json`); `dot_kaggle_token` is gone. The
   ingestion badge tooltip uses the new labels.
 
-### v2.10.63 - Ecosystem Snapshot Sync
+### [v2.10.63]
 
 - **Ecosystem snapshot (`src/generated/ecosystem.json`)**: re-synced with
   `npm run sync:ecosystem` after Environment Manager v16.9.85 added
@@ -877,7 +892,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `EcosystemKaggle` and `EcosystemKaggleAccelerator`; the snapshot shape
   test covers the new keys and checks the default accelerator exists.
 
-### v2.10.62 - Validate Schema and Shard Extension
+### [v2.10.62]
 
 - **Validate Schema (`compiler-btn-validate-schema`,
   `useSchemaValidation.ts`)**:
@@ -896,7 +911,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests**: `CompilerPanel.schemaAndShards.test.tsx`; contract tests for
   the validate route and `shard_ext`.
 
-### v2.10.61 - Audit Control IDs
+### [v2.10.61]
 
 - **Control IDs (2026-11 audit, DOCS-3)**: `compiler-subtabs-tab-catalog`,
   `compiler-subtabs-tab-queue`, `compiler-subtabs-tab-reduce` (compiler
@@ -919,7 +934,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `comp-select-shard-ext` (`shard_ext` exists only on
   `POST /api/jobs/compile`, not on `quick-compile`).
 
-### v2.10.60 - Blend Soup Donors and Weights
+### [v2.10.60]
 
 - **Blend Soup Dialog (`SoupBlendDialog.tsx`, `soupRecipe.ts`)**: the
   Blend Soup card action opens a dialog. Donors are the vault checkpoints
@@ -932,7 +947,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **API (`blendModelSoup`)**: optional `{ donors, weights }` payload
   (`SoupRequest` of `POST /api/models/{model_key}/soup`).
 
-### v2.10.59 - Wired API Wrappers
+### [v2.10.59]
 
 - **Dashboard (`ManagedProjectsSection.tsx`)**: "Refresh Projects"
   (`dash-btn-refresh-projects`) re-reads project health with `fetchProjects`
@@ -952,7 +967,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `trainLLM` (`POST /api/training/llm/train`, QLoRA instruction tuning)
   with the selected batch size; other models keep `quick-train`.
 
-### v2.10.58 - Kaggle Transfers on the Remote Cloud Console
+### [v2.10.58]
 
 - **Event Routing (`src/api/eventRouting.ts`)**: `kaggle_push`,
   `kaggle_push_all` and `kaggle_pull` job output streams to the Remote
@@ -961,21 +976,21 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Model Actions (`useModelActions.ts`)**: Push, Pull and Push All switch
   to the Remote Cloud console tab.
 
-### v2.10.57 - Portable Verify Script
+### [v2.10.57]
 
 - **package.json**: `npm run verify` now uses the portable script from the
   central manifest (`requirements/lemgendary-ai-studio-gui.package.json` in
   the Environment Manager), which finds `lem-env` on Windows, macOS and
   Linux instead of a Windows-only path.
 
-### v2.10.56 - Validator Compliance
+### [v2.10.56]
 
 - **Process Control Tests (`src-tauri/src/process_control.rs`)**: sample
   `netstat` and `ss` output uses ports outside the ecosystem range, so the
   Environment Manager validator finds no literal service ports.
 - **README**: wrapped two v2.10.45 changelog lines to 80 columns.
 
-### v2.10.55 - Model Soup, Kernel Monitor and One Event Buffer
+### [v2.10.55]
 
 - **Blend Soup (`src/components/training/ModelCardActions.tsx`)**: new model
   card action that calls `POST /api/models/{model_key}/soup` through
@@ -990,7 +1005,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   for collapsing progress ticks (audit GUI-13).
 - **Tests**: soup and monitor actions, the monitor input and `addEvent`.
 
-### v2.10.54 - Sidecar Lifecycle Hardening
+### [v2.10.54]
 
 - **Process Control (`src-tauri/src/process_control.rs`)**: port listener
   lookup and process termination moved out of `commands.rs`. On macOS and
@@ -1004,7 +1019,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests**: Rust unit tests for `ss` parsing, the TERM-then-KILL sequence
   and executable-relative project lookup.
 
-### v2.10.53 - Telemetry Console Auto-Scroll
+### [v2.10.53]
 
 - **Telemetry Console (`src/components/training/TelemetryConsole.tsx`)**: the
   Local Process and Remote Cloud streams now follow the newest line when
@@ -1015,7 +1030,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests
   (`src/components/training/__tests__/TelemetryConsole.scroll.test.tsx`)**.
 
-### v2.10.52 - Model Card Buttons Need the Training Suite
+### [v2.10.52]
 
 - **Model Card Actions (`src/components/training/ModelCardActions.tsx`)**:
   Cloud Training, Push Model, Pull Model, Training Notebook, Usage Notebook,
@@ -1024,7 +1039,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   GUI-10). Stop Training keeps its old rule.
 - **Tests (`src/components/training/__tests__/ModelCardActions.test.tsx`)**.
 
-### v2.10.51 - Per-Format Variation Badges
+### [v2.10.51]
 
 - **Variation Badges (`src/components/training/VariationBadges.tsx`)**: the
   PyTorch, ONNX FP32 and ONNX FP16 badges are each bound to their own flag
@@ -1036,7 +1051,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   must add them for the badges to turn green.
 - **Tests (`src/components/training/__tests__/VariationBadges.test.tsx`)**.
 
-### v2.10.50 - Remote Job Restore and Status Polling
+### [v2.10.50]
 
 - **Training Panel (`src/components/TrainingPanel.tsx`)**: on mount, a
   running cloud job (`job_type` in `REMOTE_TRAINING_JOB_TYPES`, for example
@@ -1050,7 +1065,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests (`src/components/__tests__/TrainingPanel.jobs.test.tsx`)**: remote
   job restore on mount and remote job failure.
 
-### v2.10.49 - Pipeline Step Pills Follow Pipeline Events Only
+### [v2.10.49]
 
 - **Pipeline Progress (`src/app/pipelineProgress.ts`)**: new
   `derivePipelineProgress` gives each step its own state (WAIT, RUN, DONE,
@@ -1069,7 +1084,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests (`src/app/__tests__/pipelineProgress.test.ts`)**: mixed events,
   single-step runs, failures and run scoping.
 
-### v2.10.48 - Training Action Errors Use the Error Banner
+### [v2.10.48]
 
 - **Training Actions (`src/components/training/useModelActions.ts`)**: every
   failed action (local train, stop, Kaggle dispatch, push, pull, notebooks,
@@ -1081,7 +1096,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests (`src/components/training/__tests__/useModelActions.test.tsx`)**:
   failure, success and the rethrowing Kaggle dispatch path.
 
-### v2.10.47 - Manifest Editor Offline and Load-Failure Guards
+### [v2.10.47]
 
 - **Config Editor (`src/components/ConfigEditorModal.tsx`)**: an unreachable
   manifest registry no longer fills the list with six placeholder manifests
@@ -1095,7 +1110,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Tests (`src/components/config/__tests__/ManifestEditorTab.test.tsx`)**:
   offline registry, failed read and successful read.
 
-### v2.10.46 - Native Process Socket Termination & Polling Window Hardening
+### [v2.10.46]
 
 - **Native Stop Service Command (`src-tauri/src/commands.rs`)**:
   - Enhanced Windows `parse_netstat_listeners` to resolve loopback socket owner
@@ -1113,7 +1128,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   - Bumped `package.json`, `src-tauri/Cargo.toml`, and
     `src-tauri/tauri.conf.json` to `2.10.46`.
 
-### v2.10.45 - Viewport Collision Guard & Boundary Tooltip Positioning
+### [v2.10.45]
 
 - **HelpTooltip Component (`src/components/HelpTooltip.tsx`)**:
   - Implemented boundary collision detection (`handleShow`) checking
@@ -1125,7 +1140,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   - Explicitly bound `position="bottom"` for the top-level application
     branding tooltip.
 
-### v2.10.44 - Tauri 2.12 Toolchain & Crate Alignment
+### [v2.10.44]
 
 - **Tauri Package Synchronization**:
   - Aligned `@tauri-apps/api` (`~2.12.0`) and `@tauri-apps/cli` (`~2.12.0`) with
@@ -1138,7 +1153,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
     Tauri CLI runtime mismatch warnings.
   - Synchronized `src-tauri/Cargo.lock` package version to `2.10.44`.
 
-### v2.10.43 - Suppressed Redundant Cold-Start Refresh Error Warning
+### [v2.10.43]
 
 - **Dashboard Sync Resiliency (`useMeshSync.ts`)**:
   - Probes `env-manager` reachability during dashboard synchronization.
@@ -1147,7 +1162,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
     warnings,
     delegating clearly and cleanly to the top-level `MeshOfflineBanner`.
 
-### v2.10.42 - Fixed Viewport Overscroll & Confined Status Bar Footer
+### [v2.10.42]
 
 - **Viewport & Scroll Containment (`accessibility.css`, `layout.css`,
   `console.css`)**:
@@ -1166,7 +1181,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Version Alignment**: bumped `package.json`, `src-tauri/Cargo.toml`,
   `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` to version `2.10.42`.
 
-### v2.10.41 - Authoritative .secrets.yaml SSOT & DeepSeek Secret Registration
+### [v2.10.41]
 
 - **Secrets Vault (`SecretsEditorTab.tsx`)**: added predefined service entry for
   `deepseek` (label "DeepSeek API Key") with appropriate placeholders and
@@ -1176,7 +1191,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
 - **Version Alignment**: bumped `package.json`, `src-tauri/Cargo.toml`, and
   `src-tauri/tauri.conf.json` to version `2.10.41`.
 
-### v2.10.39 - Native Service Stop (Merged From master)
+### [v2.10.39]
 
 - **Merge**: `origin/master` commit `19c4f6a` (master's v2.10.9 "Native
   Tripartite Sidecar Termination & Offline Graceful Handling") is merged into
@@ -1199,7 +1214,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `sidecarRouting.test.ts` (+3) for native stop, fallback and offline errors.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.40`.
 
-### v2.10.38 - Null Model Stats From the Training Suite
+### [v2.10.38]
 
 - **Model catalog**: `parameters_m`, `best_metric` and `sota_target` are
   typed `number | null` (the last two also `string`), as the Training
@@ -1213,7 +1228,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   `null` and `0` values.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.38`.
 
-### v2.10.37 - Service Ports Read From the Ecosystem Snapshot
+### [v2.10.37]
 
 - **Training Panel**: the offline banner no longer hardcodes `:8200`; it
   shows `servicePort("training-suite")` from `src/api/config.ts`, which
@@ -1225,7 +1240,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   snapshot instead of literal ports; a stale store comment is updated.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.37`.
 
-### v2.10.36 - Library Types Checked (No skipLibCheck)
+### [v2.10.36]
 
 - `tsconfig.json` and `tsconfig.node.json` no longer set `skipLibCheck`,
   so `tsc` also checks the `.d.ts` files of dependencies. The errors that
@@ -1237,14 +1252,14 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
     dependency.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.36`.
 
-### v2.10.35 - README NUL Byte Removed
+### [v2.10.35]
 
 - The v2.10.7 changelog entry held a NUL byte where "0.0 GB" was meant,
   which made `grep` and other tools treat `README.md` as binary. It now
   reads "0.0 GB".
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.35`.
 
-### v2.10.34 - Training Status Contract and No Fake Catalogs
+### [v2.10.34]
 
 - **Training Status (src/api/contracts/training.ts, src/api/modelCatalog.ts)**:
   `training_status` (new `TrainingStatus` union: `fully_trained`,
@@ -1266,7 +1281,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   tests use sidecar-shaped records. `ecosystem_ssot` GUI findings: 21 to 0.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.34`.
 
-### v2.10.33 - Ecosystem Literals and Contract Parity
+### [v2.10.33]
 
 - **Ports from the Snapshot (src/api/config.ts)**: new `servicePort(id)` and
   `servicePortList()` read the default ports from `MESH_SERVICES`. Offline
@@ -1286,7 +1301,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   removed in GUI-2b).
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.33`.
 
-### v2.10.32 - Ecosystem Snapshot (SSOT)
+### [v2.10.32]
 
 - **Sync Script (scripts/sync-ecosystem.mjs, package.json)**: copies
   `lemgendary-env-manager/ecosystem/ecosystem.json` to the committed
@@ -1309,7 +1324,7 @@ Matches Training Suite v16.9.170 to v16.9.181 (`openapi.json`).
   lists ports literally (checked by the env-manager gate).
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.32`.
 
-### v2.10.31 - ESLint 9 Flat Config
+### [v2.10.31]
 
 Also: Remediation Status.
 
@@ -1321,7 +1336,7 @@ Also: Remediation Status.
   longer needs `--ext` (D41).
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.31`.
 
-### v2.10.29 - Logger Everywhere, Status Fallback Without Epoch Rule
+### [v2.10.29]
 
 Also: Remediation Status.
 
@@ -1342,7 +1357,7 @@ Also: Remediation Status.
   the sidecar's own verdict.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.29`.
 
-### v2.10.28 - Accessible Tabs and Dialogs, Confirmations
+### [v2.10.28]
 
 Also: Kaggle Owner from Credentials.
 
@@ -1401,7 +1416,7 @@ Also: Kaggle Owner from Credentials.
   `document`, where `Modal` listens.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.28`.
 
-### v2.10.27 - Narrow Re-Renders, Cleared Timers and Quiet Log Regions
+### [v2.10.27]
 
 - **Event Subscriptions (src/app/liveViews.tsx, src/App.tsx,
   src/components/training/TrainingTelemetry.tsx)**: the App shell no longer
@@ -1437,7 +1452,7 @@ Also: Kaggle Owner from Credentials.
   once on mount.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.27`.
 
-### v2.10.26 - Honest Refresh Errors, Direct Service Probes
+### [v2.10.26]
 
 Also: Logged Sidecar Output.
 
@@ -1474,7 +1489,7 @@ Also: Logged Sidecar Output.
   unknown service, log file create and append.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.26`.
 
-### v2.10.25 - Training and Compiler Panel Hooks, Compilation Form Sections
+### [v2.10.25]
 
 - **Training Panel (src/components/TrainingPanel.tsx,
   src/components/training/)**: 714 to 450 lines. `useModelActions.ts` owns the
@@ -1498,7 +1513,7 @@ Also: Logged Sidecar Output.
   and after).
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.25`.
 
-### v2.10.24 - App Shell Hooks and Model Card Sub-Components
+### [v2.10.24]
 
 - **App Shell (src/App.tsx, src/app/)**: `App.tsx` (621 lines) is now 236 lines
   of layout. `useMeshSync.ts` owns mesh status, dashboard refresh, the log
@@ -1523,7 +1538,7 @@ Also: Logged Sidecar Output.
   is now logged instead of an unhandled rejection.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.24`.
 
-### v2.10.23 - Stylesheet Split per UI Area
+### [v2.10.23]
 
 - **Styles (src/index.css, src/styles/)**: `index.css` (1576 lines) is now an
   entry point that imports 13 per-area sheets in cascade order: `base.css`
@@ -1539,7 +1554,7 @@ Also: Logged Sidecar Output.
   once. Vitest now includes `src/styles/*.css`.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.23`.
 
-### v2.10.22 - API Client Split per Sidecar Service
+### [v2.10.22]
 
 - **API Client (src/api/)**: `client.ts` (1491 lines) is now a 60-line barrel
   over per-service modules, so `../api/client` imports and test mocks are
@@ -1561,7 +1576,7 @@ Also: Logged Sidecar Output.
   `../api/types` imports are unchanged.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.22`.
 
-### v2.10.21 - No Silent Error Handling or Rule-Offs
+### [v2.10.21]
 
 - **Diagnostic Logger (src/utils/logger.ts)**: new
   `logger.debug/warn/error(context, err)` and `nullOnFailure(promise, context)`;
@@ -1592,7 +1607,7 @@ Also: Logged Sidecar Output.
   `python_path` argument instead of discarding it with `let _ =`.
 - **Version**: `package.json` and `src-tauri/Cargo.toml` are `2.10.21`.
 
-### v2.10.20 - Screen Recording for the Bug Reporter
+### [v2.10.20]
 
 - **Native Recorder (src-tauri/src/recording/)**: records the app's own window
   only. `windows_source.rs` captures the main window's HWND with Windows
@@ -1634,7 +1649,7 @@ Also: Logged Sidecar Output.
   dispose. `BugReportModal.test.tsx` (+2): recording hides the dialog and
   attaches `recording.mp4`; a start failure shows in the dialog.
 
-### v2.10.19 - Report Issue Modal with Annotated Screenshots
+### [v2.10.19]
 
 - **Bug Reporter (src/components/bugReport/, src/bugReport/)**: new "Report
   Issue" header button (`header-btn-report-issue`) opens `BugReportModal` (Phase
@@ -1694,7 +1709,7 @@ Also: Logged Sidecar Output.
   offline error, success view and reset, screenshot cap at 5, Escape closing
   only the annotator.
 
-### v2.10.18 - Vite Config Type Check in CI Gate
+### [v2.10.18]
 
 - **Build Tool Type Check (tsconfig.node.json, package.json)**:
   - `tsconfig.node.json` now targets `ES2022`, which removes the last
@@ -1704,7 +1719,7 @@ Also: Logged Sidecar Output.
     tsconfig.node.json --noEmit`), so these errors cannot come back unnoticed.
   - `*.tsbuildinfo` is gitignored.
 
-### v2.10.17 - Dataset Compiler Contract and Complete Stylesheet
+### [v2.10.17]
 
 - **Dataset Compiler Contract (src/api/types.ts, src/api/client.ts)**: the GUI
   now follows `lemgendary-datasets/openapi.json` (review finding DS D-07).
@@ -1746,7 +1761,7 @@ Also: Logged Sidecar Output.
   `className` used in TSX has no rule in `src/index.css`; `vitest.config.ts`
   lets Vitest load `src/index.css` as raw text for it.
 
-### v2.10.16 - Packaged App Without the Vite Dev Server
+### [v2.10.16]
 
 - **Service Control (src/api/client.ts)**: `startService()`,
   `startAllServices()` and `stopService()` call the Environment Manager (`POST
@@ -1784,7 +1799,7 @@ Also: Logged Sidecar Output.
   models, docs status, and the shell/`window.open` paths. `TestModal.test.tsx`
   allows the header's docs-status request.
 
-### v2.10.15 - Remote Telemetry Routing, Confirmed Cancel
+### [v2.10.15]
 
 Also: Honest Offline Placeholders.
 
@@ -1825,7 +1840,7 @@ Also: Honest Offline Placeholders.
   clearing the job, and remote/local stream routing;
   `ModelManifoldCard.test.tsx` adds the placeholder card check.
 
-### v2.10.14 - Reachable Test & Diagnostic Modal on Mesh URLs
+### [v2.10.14]
 
 - **Header Entry (src/components/Header.tsx, src/App.tsx)**: a "Tests &
   Diagnostics" header button (`header-btn-test-modal`, with help tooltip) opens
@@ -1848,7 +1863,7 @@ Also: Honest Offline Placeholders.
   and the absence of literal URLs or ports in the modal source; `client.test.ts`
   checks both run URLs, request bodies and the HTTP error message.
 
-### v2.10.13 - Cheap Liveness Probe and Background Safe Updates
+### [v2.10.13]
 
 - **Liveness Probe (src/api/config.ts, src/api/client.ts)**: each
   `MESH_SERVICES` entry now has a `livenessPath`. `probeSidecarPort` probes the
@@ -1868,7 +1883,7 @@ Also: Honest Offline Placeholders.
 - **Tests (src/api/**tests**/liveness.test.ts)**: 5 tests for the probe URLs,
   offline handling, the update request body and the `409` detail.
 
-### v2.10.12 - Non-Destructive Run Pipeline and Clean Install Confirmation
+### [v2.10.12]
 
 - **Explicit `clean` Flag (src/api/client.ts, src/App.tsx)**: `triggerPipeline`
   takes `{ clean, targetProject }` with `clean` required, and
@@ -1892,7 +1907,7 @@ Also: Honest Offline Placeholders.
   Escape sending nothing; `client.test.ts` checks the explicit flag for project
   and single-step runs.
 
-### v2.10.11 - Content Security Policy, App Icons and Build Hygiene
+### [v2.10.11]
 
 - **Content Security Policy (src-tauri/tauri.conf.json)**: `csp: null` is
   replaced by a strict policy and a separate `devCsp` (see "Content Security
@@ -1909,7 +1924,7 @@ Also: Honest Offline Placeholders.
   and the generated `src-tauri/gen/schemas/` are gitignored. `cargo check` and
   `cargo clippy -- -D warnings` pass with no warnings.
 
-### v2.10.10 - Write-Only Secrets Editor
+### [v2.10.10]
 
 - **Masked Secrets (src/api/types.ts, src/api/client.ts)**:
   - `SecretItem` now mirrors the masked `GET /api/secrets` response
@@ -1931,7 +1946,7 @@ Also: Honest Offline Placeholders.
   `src/components/config/**tests**/SecretsEditorTab.test.tsx` (9 tests) cover
   keep-on-empty, replace, the request body and masked status text.
 
-### v2.10.9 - Sidecar Client Header for Origin Guard
+### [v2.10.9]
 
 - **Single Sidecar Fetch Helper (src/api/http.ts)**:
   - New `sidecarFetch` adds `X-LemGendary-Client: ai-studio-gui` to every
@@ -1942,7 +1957,7 @@ Also: Honest Offline Placeholders.
 - **Tests (src/api/**tests**/http.test.ts)**: header is added and existing
   headers, method and body are kept.
 
-### v2.10.8 - Batch Size Minimum Lowered to 1
+### [v2.10.8]
 
 - **LLM-Compatible Batch Size Selector
   (src/components/training/ModelManifoldCard.tsx)**:
@@ -1953,7 +1968,7 @@ Also: Honest Offline Placeholders.
     GPUs (e.g., GTX 1650, 4 GB VRAM) with gradient accumulation to maintain
     effective batch sizes.
 
-### v2.10.7 - Stop Service Unlocking, UI Test Button Cleanup
+### [v2.10.7]
 
 Also: Manifold Footprint.
 
@@ -1975,14 +1990,14 @@ Also: Manifold Footprint.
     lightweight instruction and tabular datasets under 100 MB (2.9 MB) rather
     than rounding down to 0.0 GB.
 
-### v2.10.6 - Pipeline Step 5 Safe Dependency Upgrade Alignment
+### [v2.10.6]
 
 - **Pipeline Step Cards Telemetry Description
   (`src/components/PipelineStepCards.tsx`)**:
   - Updated Step 5 ("Dependency Audit & Upgrades") card descriptions to reflect
     active bottom-up safe upgrade execution.
 
-### v2.10.5 - Test & Diagnostic Orchestrator Modal & Ecosystem Verification
+### [v2.10.5]
 
 - **Test & Diagnostic Orchestrator Modal (`src/components/TestModal.tsx`)**:
   - Implemented unified test execution modal accessible from the top navigation
@@ -2585,7 +2600,7 @@ Also: Service Termination.
   pushes, pulls, or exports) registered in the persistent database do not
   falsely trigger local training UI state on panel load.
 
-### v3.9.0 - Sidecar Probe Timeout Expansion & Duplicate Spawn Guard
+### [v3.9.0]
 
 - **Probe Timeout Expansion**: Increased the sidecar reachability probe timeout
   in `src/api/serviceLifecycle.ts` from 2000 ms to 5000 ms, avoiding false

@@ -257,13 +257,38 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
             <HelpTooltip content="Compares package versions across all project virtual environments. Highlights version drift where different projects run conflicting dependency releases." />
           </div>
           <div className="row-gap-sm">
-            <span
-              className={`badge ${report.version_drift.some((d) => d.has_drift) ? "badge-warning" : "badge-success"}`}
-              aria-label={`Drift status: ${report.version_drift.some((d) => d.has_drift) ? "Version drift observed" : "Synchronized"}`}
-            >
-              {report.version_drift.some((d) => d.has_drift) ? "VERSION DRIFT OBSERVED" : "SYNCHRONIZED"}
-            </span>
-            <HelpTooltip content={report.version_drift.some((d) => d.has_drift) ? "Version differences detected across virtual environments. Reconcile projects to resolve drift." : "All shared packages across virtual environments are synchronized."} />
+            {(() => {
+              const hasPythonDrift = report.version_drift.some((d) => d.has_drift);
+              const hasPythonUpgrades = report.version_drift.some((d) => {
+                const norm = d.package_name.toLowerCase().replace(/[-_.]+/g, "-");
+                const lat = latestVersions[norm] || latestVersions[d.package_name] || "-";
+                return lat !== "-" && Object.values(d.versions).some((v) => v && v !== lat);
+              });
+              const label = hasPythonDrift
+                ? "VERSION DRIFT OBSERVED"
+                : hasPythonUpgrades
+                  ? "UPGRADES AVAILABLE"
+                  : "SYNCHRONIZED";
+              return (
+                <>
+                  <span
+                    className={`badge ${hasPythonDrift || hasPythonUpgrades ? "badge-warning" : "badge-success"}`}
+                    aria-label={`Drift status: ${label}`}
+                  >
+                    {label}
+                  </span>
+                  <HelpTooltip
+                    content={
+                      hasPythonDrift
+                        ? "Version differences detected across virtual environments. Reconcile projects to resolve drift."
+                        : hasPythonUpgrades
+                          ? "Package upgrades are available across virtual environments."
+                          : "All shared packages across virtual environments are synchronized."
+                    }
+                  />
+                </>
+              );
+            })()}
           </div>
         </div>
 
@@ -431,10 +456,26 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
               <HelpTooltip content="Node.js and Tauri ecosystem packages managed via package.json across lemgendary-ai-studio-gui and lemgendary-env-manager." />
             </div>
             <div className="row-gap-sm">
-              <span className={`badge ${!guiProject.is_healthy ? "badge-error" : hasNpmDrift ? "badge-warning" : "badge-success"}`}>
-                {!guiProject.is_healthy ? "ATTENTION REQUIRED" : hasNpmDrift ? "VERSION DRIFT OBSERVED" : "NODE_MODULES READY"}
+              <span className={`badge ${!guiProject.is_healthy ? "badge-error" : hasNpmDrift || hasSafeNpmUpgrades ? "badge-warning" : "badge-success"}`}>
+                {!guiProject.is_healthy
+                  ? "ATTENTION REQUIRED"
+                  : hasNpmDrift
+                    ? "VERSION DRIFT OBSERVED"
+                    : hasSafeNpmUpgrades
+                      ? "UPGRADES AVAILABLE"
+                      : "NODE_MODULES READY"}
               </span>
-              <HelpTooltip content={guiProject.is_healthy ? "All direct and dev dependencies installed in node_modules." : "node_modules missing or incomplete. Run npm install to resolve."} />
+              <HelpTooltip
+                content={
+                  !guiProject.is_healthy
+                    ? "node_modules missing or incomplete. Run npm install to resolve."
+                    : hasNpmDrift
+                      ? "Version differences detected between lemgendary-ai-studio-gui and lemgendary-env-manager."
+                      : hasSafeNpmUpgrades
+                        ? "Package upgrades are available for NPM dependencies."
+                        : "All direct and dev dependencies installed in node_modules."
+                }
+              />
             </div>
           </div>
 
