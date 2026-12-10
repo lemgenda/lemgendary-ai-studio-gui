@@ -94,13 +94,14 @@ export function useMeshSync(): MeshSync {
     envManager: 0,
     datasetCompiler: 0,
     trainingSuite: 0,
+    ailemgend: 0,
   });
 
   const applyMeshWithHysteresis = useCallback(
     (raw: MeshStatus) => {
       const current = useStudioStore.getState().meshStatus;
       const next: MeshStatus = { ...raw };
-      (["envManager", "datasetCompiler", "trainingSuite"] as const).forEach((key) => {
+      (["envManager", "datasetCompiler", "trainingSuite", "ailemgend"] as const).forEach((key) => {
         if (raw[key]) {
           missedProbesRef.current[key] = 0;
           next[key] = true;
@@ -120,23 +121,28 @@ export function useMeshSync(): MeshSync {
     let newMesh: MeshStatus;
     try {
       const mesh = await fetchEcosystemMesh();
+      const aiReachable = mesh.ailemgend
+        ? mesh.ailemgend.reachable
+        : await probeSidecarPort("ailemgend");
       newMesh = {
         envManager: mesh.env_manager.reachable,
         datasetCompiler: mesh.dataset_compiler.reachable,
         trainingSuite: mesh.training_suite.reachable,
+        ailemgend: aiReachable,
       };
       applyMeshWithHysteresis(newMesh);
       return true;
     } catch (err: unknown) {
       logger.debug("Ecosystem mesh endpoint unreachable; probing each sidecar port", err);
-      const [em, dc, ts] = await Promise.all([
+      const [em, dc, ts, ai] = await Promise.all([
         probeSidecarPort("env-manager"),
         probeSidecarPort("dataset-compiler"),
         probeSidecarPort("training-suite"),
+        probeSidecarPort("ailemgend"),
       ]);
-      newMesh = { envManager: em, datasetCompiler: dc, trainingSuite: ts };
+      newMesh = { envManager: em, datasetCompiler: dc, trainingSuite: ts, ailemgend: ai };
       applyMeshWithHysteresis(newMesh);
-      return em || dc || ts;
+      return em || dc || ts || ai;
     }
   }, [applyMeshWithHysteresis]);
 

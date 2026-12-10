@@ -56,12 +56,10 @@ const ServiceCard: React.FC<ServiceCardProps> = ({
       aria-labelledby={headingId}
     >
       <div className="card-title">
-        <div className="row-gap-sm">
-          <h3 id={headingId} className="service-card-title">
-            {name}
-          </h3>
+        <h3 id={headingId} className="service-card-title">
+          {name}{" "}
           <HelpTooltip content={helpContent} />
-        </div>
+        </h3>
         <span
           className={`badge ${online ? "badge-success" : "badge-error"}`}
           aria-label={`Service status: ${online ? "Online" : "Offline"}`}
@@ -178,6 +176,22 @@ export const ServiceTiles: React.FC<ServiceTilesProps> = ({
       helpContent:
         `Port ${MESH_SERVICES["training-suite"].defaultPort} sidecar. Controls model training runs, architecture selection, hyperparameter configuration, and safetensors checkpoint export.`,
     },
+    {
+      id: "ailemgend",
+      name: "LemGendary AILemGend",
+      port: MESH_SERVICES["ailemgend"].defaultPort,
+      url: MESH_SERVICES["ailemgend"].httpUrl,
+      description:
+        "Hosts the local ONNX GenAI INT8 inference engine and RAG-backed AIHelperLemGend technical assistant sidecar.",
+      online: Boolean(meshStatus.ailemgend),
+      quickActionLabel: "Open AILemGend",
+      quickActionAriaLabel: "Open the AILemGend assistant URL",
+      onQuickAction: () => {
+        window.open(MESH_SERVICES["ailemgend"].httpUrl, "_blank", "noopener,noreferrer");
+      },
+      helpContent:
+        `Port ${MESH_SERVICES["ailemgend"].defaultPort} sidecar. Serves the local onnxruntime-genai INT8 CPU model and health endpoints.`,
+    },
   ];
 
   return (
@@ -186,10 +200,10 @@ export const ServiceTiles: React.FC<ServiceTilesProps> = ({
         <h3 id="service-tiles-heading" className="card-heading">
           Ecosystem Sidecar Services
         </h3>
-        <HelpTooltip content="Live status of all three local microservices. Each sidecar must be running to enable its respective GUI panel. Click 'Start Service' on any card to launch its background daemon." />
+        <HelpTooltip content="Live status of all four local microservices. Each sidecar must be running to enable its respective GUI panel. Click 'Start Service' on any card to launch its background daemon." />
       </div>
 
-      <div className="card-grid service-grid-3">
+      <div className="card-grid service-grid-4">
         {services.map((svc) => (
           <ServiceCard
             key={svc.id}

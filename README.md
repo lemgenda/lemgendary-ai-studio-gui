@@ -6,7 +6,7 @@ built with Tauri v2, React 19, TypeScript, and Vite.
 ## Architectural Overview
 
 LemGendary AI Studio operates as a unified client communicating across a
-tripartite local microservice topology:
+four-sidecar local microservice topology:
 
 1. **Environment Manager Sidecar (`lemgendary-env-manager` on Port 8000)**:
    - System hardware detection (`GET /api/system/hardware`).
@@ -28,6 +28,13 @@ tripartite local microservice topology:
    - Dynamic spatial ladder training dispatch and Sawtooth Governor VRAM
      telemetry.
    - Diagnostic single-epoch validation and ONNX/Safetensors export packaging.
+
+4. **AILemGend Sidecar (`AILemGend` on Port 8300)**:
+   - Local ONNX GenAI INT8 CPU inference engine and RAG-backed
+     `AIHelperLemGend` technical assistant (`GET /api/ping`,
+     `GET /api/health`).
+   - Managed as a 4th equal-height card in `ServiceTiles.tsx`
+     (`.service-grid-4`) with live hysteresis polling in `useMeshSync.ts`.
 
 ## Core Interface Capabilities
 
@@ -284,6 +291,20 @@ lem-env validate --project lemgendary-ai-studio-gui
 ### [v2.10.95] - 2026-12-10
 
 #### Features & Architecture
+
+- **[FEAT] Dashboard: AILemGend Sidecar Card & 4-Column Row**
+  (`src/components/ServiceTiles.tsx`, `src/styles/panels.css`,
+  `src/app/useMeshSync.ts`, `src/api/contracts/mesh.ts`)
+  - **Mechanism**: Added the 4th `LemGendary AILemGend` (`:8300`) service tile
+    to `ServiceTiles.tsx`, added `.service-grid-4` with equal-height flex cards
+    and bottom-aligned action buttons in `panels.css`, and extended
+    `MeshStatus`, `EcosystemSidecarMesh`, and `useMeshSync.ts` hysteresis
+    polling to track `ailemgend` liveness.
+  - **Control Planes**: GUI Dashboard -> Ecosystem Sidecar Services; CLI
+    `npm run typecheck`, `npm test`
+  - **Invariants & Config**: CSP `connect-src` and `devCsp` allow port `8300`;
+    all 55 Vitest suites (352 tests) pass.
+  - **Status**: `ACTIVE`
 
 - **[FEAT] Tooling: Remove Obsolete ESLint Stack & Align Mesh**
   (`package.json`)

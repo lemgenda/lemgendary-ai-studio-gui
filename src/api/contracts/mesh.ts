@@ -27,12 +27,14 @@ export interface EcosystemSidecarMesh {
   env_manager: SidecarNodeStatus;
   dataset_compiler: SidecarNodeStatus;
   training_suite: SidecarNodeStatus;
+  ailemgend?: SidecarNodeStatus;
 }
 
 export interface MeshStatus {
   envManager: boolean;
   datasetCompiler: boolean;
   trainingSuite: boolean;
+  ailemgend?: boolean;
 }
 
 export interface ServiceOperationResult {

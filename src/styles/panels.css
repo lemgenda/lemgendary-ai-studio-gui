@@ -36,6 +36,33 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
+.service-grid-4 {
+  grid-template-columns: repeat(4, 1fr);
+  align-items: stretch;
+}
+
+.service-grid-4>.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.service-grid-4 .card-title {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.service-grid-4 .service-card-title {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.service-grid-4 .service-card-title .help-tooltip-wrapper {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
 .service-card-offline {
   border-color: rgba(244, 63, 94, 0.3);
 }
@@ -57,6 +84,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  margin-top: auto;
 }
 
 /* Project Card & Managed Projects Section */
