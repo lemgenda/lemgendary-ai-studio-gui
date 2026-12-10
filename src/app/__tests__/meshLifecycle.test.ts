@@ -48,7 +48,7 @@ describe("waitUntil", () => {
 
 describe("startOfflineServices (D17: probes each service, env manager first)", () => {
   it("does nothing when every service answers", async () => {
-    meshWith(new Set(["env-manager", "dataset-compiler", "training-suite"]));
+    meshWith(new Set(["env-manager", "dataset-compiler", "training-suite", "ailemgend"]));
     expect(await startOfflineServices(FAST)).toEqual([]);
     expect(startService).not.toHaveBeenCalled();
     expect(startAllServices).not.toHaveBeenCalled();
@@ -61,10 +61,11 @@ describe("startOfflineServices (D17: probes each service, env manager first)", (
     startAllServices.mockImplementation(async () => {
       online.add("dataset-compiler");
       online.add("training-suite");
+      online.add("ailemgend");
     });
 
-    expect(await offlineServices()).toEqual(["env-manager", "dataset-compiler", "training-suite"]);
-    expect(await startOfflineServices(FAST)).toEqual(["env-manager", "dataset-compiler", "training-suite"]);
+    expect(await offlineServices()).toEqual(["env-manager", "dataset-compiler", "training-suite", "ailemgend"]);
+    expect(await startOfflineServices(FAST)).toEqual(["env-manager", "dataset-compiler", "training-suite", "ailemgend"]);
     expect(startService).toHaveBeenCalledWith("env-manager");
     expect(startAllServices).toHaveBeenCalledTimes(1);
   });
@@ -77,12 +78,12 @@ describe("startOfflineServices (D17: probes each service, env manager first)", (
     });
 
     await expect(startOfflineServices(FAST)).rejects.toBeInstanceOf(ServiceStartTimeoutError);
-    expect(startService.mock.calls.map((c) => c[0])).toEqual(["env-manager", "dataset-compiler", "training-suite"]);
+    expect(startService.mock.calls.map((c) => c[0])).toEqual(["env-manager", "dataset-compiler", "training-suite", "ailemgend"]);
     expect(startAllServices).not.toHaveBeenCalled();
   });
 
   it("asks the running Environment Manager to start only when a sidecar is down", async () => {
-    const online = new Set(["env-manager", "training-suite"]);
+    const online = new Set(["env-manager", "training-suite", "ailemgend"]);
     meshWith(online);
     startAllServices.mockImplementation(async () => online.add("dataset-compiler"));
     expect(await startOfflineServices(FAST)).toEqual(["dataset-compiler"]);
@@ -93,7 +94,7 @@ describe("startOfflineServices (D17: probes each service, env manager first)", (
     meshWith(new Set(["env-manager"]));
     startAllServices.mockResolvedValue({ results: {} });
     await expect(startOfflineServices(FAST)).rejects.toThrow(
-      /LemGendary Dataset Compiler Suite, LemGendary Model Training Suite did not answer within 0 s/
+      /LemGendary Dataset Compiler Suite, LemGendary Model Training Suite, LemGendary AILemGend did not answer within 0 s/
     );
   });
 });

@@ -2,7 +2,7 @@
  * LemGendary AI Studio - normalization of sidecar WebSocket messages into PipelineEvents.
  */
 
-import { MESH_SERVICES } from "./config";
+import { MESH_SERVICES, ServiceId } from "./config";
 import { kaggleLogStatus } from "./kaggleLogLines";
 import { cleanAnsiAndControlChars, isProgressLine } from "./telemetry";
 import { PipelineEvent } from "./types";
@@ -15,7 +15,7 @@ function jobRoutingData(raw: Record<string, unknown>): Record<string, unknown> |
 export function normalizeSocketMessage(
   data: unknown,
   defaultStep: string,
-  origin?: "env-manager" | "training-suite" | "dataset-compiler",
+  origin?: ServiceId,
   port?: number
 ): PipelineEvent | null {
   if (!data || typeof data !== "object") return null;

@@ -281,6 +281,21 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.95] - 2026-12-10
+
+#### Features & Architecture
+
+- **[FEAT] Tooling: Remove Obsolete ESLint Stack & Align Mesh**
+  (`package.json`)
+  - **Mechanism**: Removed unused `eslint`, `eslint-plugin-jsx-a11y`,
+    `eslint-plugin-react`, and `globals` (replaced by `oxlint --type-aware`),
+    aligned `jsdom` to `^29.1.1` for Node 22.20 compatibility, and added
+    `ailemgend` to `ServiceId` and `MESH_SERVICES` in `src/api/config.ts`.
+  - **Control Planes**: CLI `npm run lint`, `npm run typecheck`, `npm test`
+  - **Invariants & Config**: Zero `ERESOLVE` or `EBADENGINE` warnings on
+    clean `npm install`.
+  - **Status**: `ACTIVE`
+
 ### [v2.10.94] - 2026-12-09
 
 #### Features & Architecture
