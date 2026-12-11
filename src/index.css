@@ -14,6 +14,7 @@
 @import "./styles/tooltip.css";
 @import "./styles/modal.css";
 @import "./styles/bug-report.css";
+@import "./styles/ai-helper.css";
 @import "./styles/config-editor.css";
 @import "./styles/secrets-vault.css";
 @import "./styles/popover.css";

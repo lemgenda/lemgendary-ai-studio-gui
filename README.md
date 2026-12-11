@@ -29,7 +29,7 @@ four-sidecar local microservice topology:
      telemetry.
    - Diagnostic single-epoch validation and ONNX/Safetensors export packaging.
 
-4. **AILemGend Sidecar (`AILemGend` on Port 8300)**:
+4. **LemGendary AI Helper Sidecar (`lemgendary-ai-helper` on Port 8300)**:
    - Local ONNX GenAI INT8 CPU inference engine and RAG-backed
      `AIHelperLemGend` technical assistant (`GET /api/ping`,
      `GET /api/health`).

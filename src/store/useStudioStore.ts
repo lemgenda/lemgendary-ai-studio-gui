@@ -36,7 +36,7 @@ export interface PipelineRun {
 }
 
 /** The app-level modals; at most one is open at a time. */
-export type StudioModalId = "config" | "tests" | "bug-report";
+export type StudioModalId = "config" | "tests" | "bug-report" | "ai-helper";
 
 export interface RegistryTarget {
   subtab: RegistrySubtab;

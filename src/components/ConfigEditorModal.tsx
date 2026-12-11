@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { HelpTooltip } from "./HelpTooltip";
+import { CloseIconButton } from "./CloseIconButton";
 import { Modal } from "./common/Modal";
 import { SecretsEditorTab } from "./config/SecretsEditorTab";
 import { fetchSecrets } from "../api/client";
@@ -46,14 +47,7 @@ export const ConfigEditorModal: React.FC<ConfigEditorModalProps> = ({
         <div className="modal-header-actions-fill">
           <HelpTooltip content="Manage multi-service credentials and API tokens (Kaggle mandatory; HuggingFace, GitHub, Google Drive, MT5 optional). Stored values are write-only." />
           <div className="modal-header-close-group">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={onClose}
-              aria-label="Close configure secrets modal"
-            >
-              Close
-            </button>
+            <CloseIconButton onClick={onClose} ariaLabel="Close configure secrets modal" />
           </div>
         </div>
       }

@@ -178,14 +178,14 @@ export const ServiceTiles: React.FC<ServiceTilesProps> = ({
     },
     {
       id: "ailemgend",
-      name: "LemGendary AILemGend",
+      name: "LemGendary AI Helper",
       port: MESH_SERVICES["ailemgend"].defaultPort,
       url: MESH_SERVICES["ailemgend"].httpUrl,
       description:
         "Hosts the local ONNX GenAI INT8 inference engine and RAG-backed AIHelperLemGend technical assistant sidecar.",
       online: Boolean(meshStatus.ailemgend),
-      quickActionLabel: "Open AILemGend",
-      quickActionAriaLabel: "Open the AILemGend assistant URL",
+      quickActionLabel: "Open AI Helper",
+      quickActionAriaLabel: "Open the LemGendary AI Helper assistant URL",
       onQuickAction: () => {
         window.open(MESH_SERVICES["ailemgend"].httpUrl, "_blank", "noopener,noreferrer");
       },

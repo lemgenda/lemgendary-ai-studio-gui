@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Modal } from "./common/Modal";
+import { CloseIconButton } from "./CloseIconButton";
 import { TabItem, TabList, TabPanel } from "./common/Tabs";
 import { runDatasetTestSuite, runTrainingUnitTests, triggerUnitTestAll, UnitTestSuiteResult } from "../api/client";
 
@@ -110,15 +111,11 @@ export const TestModal: React.FC<TestModalProps> = ({
           <span className={`badge ${statusState === "passed" ? "badge-success" : statusState === "failed" ? "badge-error" : statusState === "running" ? "badge-warning" : statusState === "queued" ? "badge-info" : "badge-secondary"}`}>
             {statusState.toUpperCase()}
           </span>
-          <button
-            type="button"
+          <CloseIconButton
             id="test-modal-btn-close"
-            className="btn btn-secondary btn-sm"
             onClick={onClose}
-            aria-label="Close test modal"
-          >
-            Close
-          </button>
+            ariaLabel="Close test modal"
+          />
         </>
       }
     >

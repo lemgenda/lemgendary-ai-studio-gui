@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { HelpTooltip } from "./HelpTooltip";
+import { CloseIconButton } from "./CloseIconButton";
 import { ValidationBanner } from "./common/ValidationBanner";
 import { Modal } from "./common/Modal";
 import { ExternalLink } from "./common/ExternalLink";
@@ -191,14 +192,7 @@ export const CloudTrainModal: React.FC<CloudTrainModalProps> = ({
       headerActions={
         <div className="modal-header-actions-row">
           <HelpTooltip content="Dispatches the generated training notebook to a Kaggle session or pushes isolated multi-variation models to Kaggle Models Hub." />
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onClose}
-            aria-label="Close cloud training modal"
-          >
-            Close
-          </button>
+          <CloseIconButton onClick={onClose} ariaLabel="Close cloud training modal" />
         </div>
       }
     >

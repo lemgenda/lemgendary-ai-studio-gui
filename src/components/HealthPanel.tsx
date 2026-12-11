@@ -18,6 +18,33 @@ interface HealthPanelProps {
   onStartEnvManager?: () => void;
 }
 
+function compareVersionStrings(a: string, b: string): number {
+  const partsA = a.split(/[^0-9]+/).filter(Boolean).map(Number);
+  const partsB = b.split(/[^0-9]+/).filter(Boolean).map(Number);
+  const len = Math.max(partsA.length, partsB.length);
+  for (let i = 0; i < len; i++) {
+    const na = partsA[i] ?? 0;
+    const nb = partsB[i] ?? 0;
+    if (na !== nb) return na < nb ? -1 : 1;
+  }
+  return a.localeCompare(b);
+}
+
+function isVersionLower(installed: string, latest: string): boolean {
+  if (!installed || !latest || latest === "-") return false;
+  return compareVersionStrings(installed, latest) < 0;
+}
+
+function maxVersion(versions: (string | null | undefined)[]): string {
+  let best = "";
+  for (const v of versions) {
+    if (v && v !== "-" && (!best || compareVersionStrings(v, best) > 0)) {
+      best = v;
+    }
+  }
+  return best;
+}
+
 export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvManager }) => {
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [updatingPackage, setUpdatingPackage] = useState<string | null>(null);
@@ -262,7 +289,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
               const hasPythonUpgrades = report.version_drift.some((d) => {
                 const norm = d.package_name.toLowerCase().replace(/[-_.]+/g, "-");
                 const lat = latestVersions[norm] || latestVersions[d.package_name] || "-";
-                return lat !== "-" && Object.values(d.versions).some((v) => v && v !== lat);
+                return lat !== "-" && Object.values(d.versions).some((v) => Boolean(v && isVersionLower(v, lat)));
               });
               const label = hasPythonDrift
                 ? "VERSION DRIFT OBSERVED"
@@ -316,7 +343,7 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                           ? Object.values(drift.upgrades).find((u) => u.latest)
                           : undefined;
                         const lat = upg?.latest || latestVersions[norm] || latestVersions[drift.package_name] || "-";
-                        const outdated = Object.values(drift.versions).some((v) => Boolean(v && lat !== "-" && v !== lat));
+                        const outdated = Object.values(drift.versions).some((v) => Boolean(v && isVersionLower(v, lat)));
                         return outdated && (safeUpgradable.size === 0 || safeUpgradable.has(norm) || safeUpgradable.has(drift.package_name));
                       })
                     }
@@ -334,18 +361,23 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                 const upgradeItem = drift.upgrades
                   ? Object.values(drift.upgrades).find((u) => u.latest)
                   : undefined;
-                const installedFallback = Object.values(drift.versions).find(Boolean) || "-";
-                const latest =
+                const highestInstalled = maxVersion(Object.values(drift.versions)) || "-";
+                const rawLatest =
                   upgradeItem?.latest ||
                   latestVersions[normalizedPkg] ||
                   latestVersions[drift.package_name] ||
-                  (latestVersionsLoaded ? installedFallback : "-");
+                  (latestVersionsLoaded ? highestInstalled : "-");
+                const latest =
+                  rawLatest !== "-" &&
+                  highestInstalled !== "-" &&
+                  compareVersionStrings(highestInstalled, rawLatest) > 0
+                    ? highestInstalled
+                    : rawLatest;
 
-                // Check if any installed version is lower than latest
-                const isOutdated = Object.values(drift.versions).some((ver) => {
-                  if (!ver || latest === "-") return false;
-                  return ver !== latest;
-                });
+                // Check if any installed version is strictly lower than latest
+                const isOutdated = Object.values(drift.versions).some((ver) =>
+                  Boolean(ver && isVersionLower(ver, latest)),
+                );
 
                 return (
                   <tr key={drift.package_name} className="data-table-row">
@@ -361,9 +393,9 @@ export const HealthPanel: React.FC<HealthPanelProps> = ({ report, onStartEnvMana
                     <td className="data-table-cell">
                       <div className="row-gap-sm">
                         {isOutdated ? (
-                          <span className="badge badge-orange">Upgrade</span>
+                          <span className="badge badge-orange badge-status-fixed">Upgrade</span>
                         ) : (
-                          <span className={`badge ${drift.has_drift ? "badge-warning" : "badge-success"}`}>
+                          <span className={`badge badge-status-fixed ${drift.has_drift ? "badge-warning" : "badge-success"}`}>
                             {drift.has_drift ? "DRIFT" : "INSTALLED"}
                           </span>
                         )}

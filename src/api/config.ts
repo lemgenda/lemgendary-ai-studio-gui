@@ -53,7 +53,7 @@ const SERVICE_UI: Record<ServiceId, ServiceUiSpec> = {
   "env-manager": { httpEnvVar: "VITE_ENV_MANAGER_URL", wsEnvVar: "VITE_ENV_MANAGER_WS", defaultStep: "EnvManager" },
   "dataset-compiler": { httpEnvVar: "VITE_DATASET_COMPILER_URL", wsEnvVar: "VITE_DATASET_COMPILER_WS", defaultStep: "Compiler" },
   "training-suite": { httpEnvVar: "VITE_TRAINING_SUITE_URL", wsEnvVar: "VITE_TRAINING_SUITE_WS", defaultStep: "Training" },
-  "ailemgend": { httpEnvVar: "VITE_AILEMGEND_URL", wsEnvVar: "VITE_AILEMGEND_WS", defaultStep: "AILemGend" },
+  "ailemgend": { httpEnvVar: "VITE_AILEMGEND_URL", wsEnvVar: "VITE_AILEMGEND_WS", defaultStep: "AIHelper" },
 };
 
 /** Builds a service's config from the ecosystem snapshot, applying `VITE_*` overrides. */

@@ -13,6 +13,7 @@ import { RegistryStudioPanel } from "./components/registry/RegistryStudioPanel";
 import { ConfigEditorModal } from "./components/ConfigEditorModal";
 import { TestModal } from "./components/TestModal";
 import { BugReportModal } from "./components/bugReport/BugReportModal";
+import { AiHelperModal } from "./components/AiHelperModal";
 import { ServiceTiles } from "./components/ServiceTiles";
 import { MeshOfflineBanner, RefreshErrorBanner } from "./components/MeshBanners";
 import { isCompilerEvent } from "./api/client";
@@ -104,6 +105,7 @@ export const App: React.FC = () => {
         <Header
           title={workspaceTabTitle(currentTab)}
           onOpenBugReport={() => openModal("bug-report")}
+          onOpenAiHelper={() => openModal("ai-helper")}
         />
 
         <main
@@ -210,6 +212,10 @@ export const App: React.FC = () => {
       />
       <BugReportModal
         isOpen={activeModal === "bug-report"}
+        onClose={closeModal}
+      />
+      <AiHelperModal
+        isOpen={activeModal === "ai-helper"}
         onClose={closeModal}
       />
     </div>

@@ -94,7 +94,7 @@ describe("startOfflineServices (D17: probes each service, env manager first)", (
     meshWith(new Set(["env-manager"]));
     startAllServices.mockResolvedValue({ results: {} });
     await expect(startOfflineServices(FAST)).rejects.toThrow(
-      /LemGendary Dataset Compiler Suite, LemGendary Model Training Suite, LemGendary AILemGend did not answer within 0 s/
+      /LemGendary Dataset Compiler Suite, LemGendary Model Training Suite, LemGendary AI Helper did not answer within 0 s/
     );
   });
 });
