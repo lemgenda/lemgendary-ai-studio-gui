@@ -288,6 +288,41 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.96] - 2026-12-11
+
+#### Features & UI Polish
+
+- **[FEAT] AI Helper LemGend Floating Modal Redesign & Global Close Icon**
+  (`src/components/AiHelperModal.tsx`, `src/components/AiHelperDieIcon.tsx`,
+  `src/components/CloseIconButton.tsx`, `src/styles/ai-helper.css`,
+  `src/api/aiHelper.ts`)
+  - **Mechanism**: Redesigned `AiHelperModal` as a draggable, resizable
+    floating window with left-aligned title, live green/red status dot,
+    centered 2x floating D20 die in LemGendary logo blue (`#3b82f6`) outside
+    the top edge (`top: -30px`), and bottom-right resize handle. Replaced all
+    modal `"Close"` text buttons with shared `CloseIconButton` (`X` icon with
+    `title="Close"`) across `AiHelperModal`, `CloudTrainModal`,
+    `ConfigEditorModal`, and `TestModal`. Removed literal port strings to
+    satisfy `ecosystem.json` SSOT compliance.
+  - **Control Planes**: GUI Header -> AI Helper D20 Die Button; CLI
+    `npm run typecheck`, `npm run lint`, `npm test`
+  - **Invariants & Config**: Zero lint/typecheck errors; domain compliance
+    passes with zero literal port violations.
+  - **Status**: `ACTIVE`
+
+#### Bug Fixes
+
+- **[FIX] Health Matrix Version Comparison & Uniform Status Badges**
+  (`src/components/HealthPanel.tsx`, `src/styles/badges.css`)
+  - **Mechanism**: Added semantic version helpers (`compareVersionStrings`,
+    `isVersionLower`, `maxVersion`) so installed versions higher than the
+    cached manifest latest are not flagged as outdated, and standardized all
+    status badges with centered text and uniform width (`.badge-status-fixed`,
+    `min-width: 84px`).
+  - **Control Planes**: GUI -> Health & Version Drift
+  - **Invariants & Config**: Zero visual width jitter across status columns.
+  - **Status**: `RESOLVED`
+
 ### [v2.10.95] - 2026-12-10
 
 #### Features & Architecture

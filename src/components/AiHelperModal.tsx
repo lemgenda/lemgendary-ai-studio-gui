@@ -144,7 +144,7 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
         : "ai-helper-status-dot";
 
   const statusLabel =
-    online === null ? "Checking AI Helper status" : online ? "Running (:8300)" : "Stopped (:8300)";
+    online === null ? "Checking AI Helper status" : online ? "Running" : "Stopped";
 
   return (
     <div

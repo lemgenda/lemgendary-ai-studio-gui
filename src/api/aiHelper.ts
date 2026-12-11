@@ -1,5 +1,5 @@
 /**
- * Client for the LemGendary AILemGend sidecar service (port 8300).
+ * Client for the LemGendary AILemGend sidecar service (configured via ecosystem.json).
  */
 
 import { MESH_SERVICES } from "./config";
