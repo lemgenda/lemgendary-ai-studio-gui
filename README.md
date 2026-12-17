@@ -292,6 +292,21 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 #### Features & UI Polish
 
+- **[FEAT] Passive GUI Behavior Telemetry to AI Helper (`:8300`)**
+  (`src/api/aiHelper.ts`, `src/App.tsx`)
+  - **Mechanism**: Added fire-and-forget `trackAiHelperEvent()` in
+    `aiHelper.ts` and a `currentTab` effect in `App.tsx` that streams GUI tab
+    navigation to `POST :8300/api/telemetry/event` so AILemGend observes user
+    workflow patterns in real time.
+  - **Status**: `ACTIVE`
+
+- **[FEAT] StatusBar AI Helper (:8300) Indicator**
+  (`src/components/StatusBar.tsx`)
+  - **Mechanism**: Added `AI Helper (:8300)` (`MESH_SERVICES["ailemgend"]`,
+    `meshStatus.ailemgend`) to the bottom status bar sidecar list, mesh
+    online/partial rollup, and `HelpTooltip`.
+  - **Status**: `ACTIVE`
+
 - **[FEAT] Refresh Icon Spin Feedback**
   (`src/styles/buttons.css`, `src/components/compiler/CompilerToolbar.tsx`,
   `src/components/compiler/KaggleIngestionBar.tsx`,

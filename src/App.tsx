@@ -18,6 +18,7 @@ import { ServiceTiles } from "./components/ServiceTiles";
 import { MeshOfflineBanner, RefreshErrorBanner } from "./components/MeshBanners";
 import { isCompilerEvent } from "./api/client";
 import { workspaceTabTitle } from "./navigation/workspaceTabs";
+import { trackAiHelperEvent } from "./api/aiHelper";
 import { FALLBACK_PROJECTS } from "./app/fallbackProjects";
 import { useMeshSync } from "./app/useMeshSync";
 import { triggerSafeUpdate } from "./api/client";
@@ -28,6 +29,10 @@ import { LiveLogPanel, LivePipelinePanel, LivePipelineStepCards } from "./app/li
 export const App: React.FC = () => {
   const currentTab = useStudioStore((s) => s.currentTab);
   const setCurrentTab = useStudioStore((s) => s.setCurrentTab);
+
+  React.useEffect(() => {
+    void trackAiHelperEvent("navigate", currentTab, workspaceTabTitle(currentTab));
+  }, [currentTab]);
   const hardware = useStudioStore((s) => s.hardware);
   const health = useStudioStore((s) => s.health);
   const isRunningPipeline = useStudioStore((s) => s.isRunningPipeline);

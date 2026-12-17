@@ -41,3 +41,20 @@ export async function sendAiHelperMessage(
   }
   return (await res.json()) as AiHelperChatResponse;
 }
+
+export async function trackAiHelperEvent(
+  eventType: string,
+  view: string,
+  target = "",
+  detail = "",
+): Promise<void> {
+  try {
+    await fetch(`${AI_HELPER_BASE}/api/telemetry/event`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event_type: eventType, view, target, detail }),
+    });
+  } catch (err) {
+    console.debug("[AILemGend] Telemetry event skipped:", err);
+  }
+}

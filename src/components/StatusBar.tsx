@@ -16,12 +16,16 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   projectCount,
   lastUpdated,
 }) => {
-  const allOnline = meshStatus.envManager && meshStatus.datasetCompiler && meshStatus.trainingSuite;
-  const anyOnline = meshStatus.envManager || meshStatus.datasetCompiler || meshStatus.trainingSuite;
+  const aiHelperOnline = Boolean(meshStatus.ailemgend);
+  const allOnline =
+    meshStatus.envManager && meshStatus.datasetCompiler && meshStatus.trainingSuite && aiHelperOnline;
+  const anyOnline =
+    meshStatus.envManager || meshStatus.datasetCompiler || meshStatus.trainingSuite || aiHelperOnline;
   const sidecars = [
     { label: "Env Manager", port: MESH_SERVICES["env-manager"].defaultPort, online: meshStatus.envManager },
     { label: "Dataset Compiler", port: MESH_SERVICES["dataset-compiler"].defaultPort, online: meshStatus.datasetCompiler },
     { label: "Training Suite", port: MESH_SERVICES["training-suite"].defaultPort, online: meshStatus.trainingSuite },
+    { label: "AI Helper", port: MESH_SERVICES["ailemgend"].defaultPort, online: aiHelperOnline },
   ];
   return (
     <footer className="status-bar" role="contentinfo" aria-label="System Status Bar">
@@ -40,7 +44,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
             </div>
           ))}
           <HelpTooltip
-            content={`Sidecar mesh: Env Manager :${MESH_SERVICES["env-manager"].defaultPort} ${meshStatus.envManager ? "ONLINE" : "OFFLINE"}, Dataset Compiler :${MESH_SERVICES["dataset-compiler"].defaultPort} ${meshStatus.datasetCompiler ? "ONLINE" : "OFFLINE"}, Training Suite :${MESH_SERVICES["training-suite"].defaultPort} ${meshStatus.trainingSuite ? "ONLINE" : "OFFLINE"}.`}
+            content={`Sidecar mesh: Env Manager :${MESH_SERVICES["env-manager"].defaultPort} ${meshStatus.envManager ? "ONLINE" : "OFFLINE"}, Dataset Compiler :${MESH_SERVICES["dataset-compiler"].defaultPort} ${meshStatus.datasetCompiler ? "ONLINE" : "OFFLINE"}, Training Suite :${MESH_SERVICES["training-suite"].defaultPort} ${meshStatus.trainingSuite ? "ONLINE" : "OFFLINE"}, AI Helper :${MESH_SERVICES["ailemgend"].defaultPort} ${aiHelperOnline ? "ONLINE" : "OFFLINE"}.`}
           />
         </div>
 
