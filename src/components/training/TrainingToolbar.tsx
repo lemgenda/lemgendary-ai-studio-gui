@@ -133,6 +133,7 @@ export const TrainingToolbar: React.FC<TrainingToolbarProps> = ({
             aria-label="Refresh model checkpoints and telemetry from sidecar"
           >
             <svg
+              className={isRefreshing ? "icon-spin" : undefined}
               width="16"
               height="16"
               viewBox="0 0 24 24"

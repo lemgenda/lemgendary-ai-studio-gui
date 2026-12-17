@@ -60,6 +60,7 @@ export const ManagedProjectsSection: React.FC<ManagedProjectsSectionProps> = ({
           aria-label="Refresh Projects"
         >
           <svg
+            className={isRefreshing ? "icon-spin" : undefined}
             width="16"
             height="16"
             viewBox="0 0 24 24"

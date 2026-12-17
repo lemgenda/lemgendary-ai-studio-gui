@@ -294,12 +294,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 - **[FEAT] Refresh Icon Spin Feedback**
   (`src/styles/buttons.css`, `src/components/compiler/CompilerToolbar.tsx`,
-  `src/components/compiler/KaggleIngestionBar.tsx`)
+  `src/components/compiler/KaggleIngestionBar.tsx`,
+  `src/components/training/TrainingToolbar.tsx`,
+  `src/components/ManagedProjectsSection.tsx`)
   - **Mechanism**: Added `@keyframes icon-spin` / `.icon-spin` (with
     `prefers-reduced-motion: reduce` fallback) and bound it to the refresh
-    SVGs in `#comp-btn-refresh-catalog` (`isRefreshing`) and
-    `#comp-btn-kaggle-registry-reload` (`isLoading`) so the icon spins until
-    refresh completes.
+    SVGs in `#comp-btn-refresh-catalog`, `#comp-btn-kaggle-registry-reload`,
+    `#train-btn-refresh-models`, and `#dash-btn-refresh-projects` so each icon
+    spins until refresh completes.
   - **Status**: `ACTIVE`
 
 ### [v2.10.96] - 2026-12-11
