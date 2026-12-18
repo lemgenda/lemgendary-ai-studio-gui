@@ -292,6 +292,13 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 #### Features & UI Polish
 
+- **[FEAT] AI Helper Modal New Conversation (`+`) Button**
+  (`src/components/AiHelperModal.tsx`, `src/styles/ai-helper.css`)
+  - **Mechanism**: Added a `+` icon button (`#ai-helper-btn-new-chat`) next to
+    the close button in `AiHelperModal` that clears `turns`, `draft`, and
+    `error` to start a fresh conversation.
+  - **Status**: `ACTIVE`
+
 - **[FEAT] Passive GUI Behavior Telemetry to AI Helper (`:8300`)**
   (`src/api/aiHelper.ts`, `src/App.tsx`)
   - **Mechanism**: Added fire-and-forget `trackAiHelperEvent()` in

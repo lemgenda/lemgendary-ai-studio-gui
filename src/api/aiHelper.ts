@@ -42,6 +42,29 @@ export async function sendAiHelperMessage(
   return (await res.json()) as AiHelperChatResponse;
 }
 
+export interface AiHelperCompareEntry {
+  reply: string;
+  elapsed_s: number;
+}
+
+export interface AiHelperCompareResponse {
+  status: string;
+  results: Record<string, AiHelperCompareEntry>;
+}
+
+export async function sendAiHelperCompare(message: string): Promise<AiHelperCompareResponse> {
+  const res = await fetch(`${AI_HELPER_BASE}/api/chat/compare`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, history: [] }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => res.statusText);
+    throw new Error(`AILemGend compare error (${res.status}): ${detail}`);
+  }
+  return (await res.json()) as AiHelperCompareResponse;
+}
+
 export async function trackAiHelperEvent(
   eventType: string,
   view: string,

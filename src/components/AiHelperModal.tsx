@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { checkAiHelperHealth, sendAiHelperMessage, type AiHelperTurn } from "../api/aiHelper";
+import {
+  checkAiHelperHealth,
+  sendAiHelperCompare,
+  sendAiHelperMessage,
+  type AiHelperTurn,
+} from "../api/aiHelper";
 import { AiHelperDieIcon } from "./AiHelperDieIcon";
 import { CloseIconButton } from "./CloseIconButton";
 
@@ -19,6 +24,7 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
   const [turns, setTurns] = useState<AiHelperTurn[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [compareMode, setCompareMode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number }>({
     width: DEFAULT_WIDTH,
@@ -114,6 +120,13 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
     setResizing(true);
   };
 
+  const handleNewConversation = () => {
+    if (sending) return;
+    setTurns([]);
+    setDraft("");
+    setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const prompt = draft.trim();
@@ -124,8 +137,17 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
     setDraft("");
     setSending(true);
     try {
-      const res = await sendAiHelperMessage(prompt, turns);
-      setTurns([...nextHistory, { role: "assistant", content: res.reply }]);
+      if (compareMode) {
+        const cmp = await sendAiHelperCompare(prompt);
+        const replies: AiHelperTurn[] = Object.entries(cmp.results).map(([k, v]) => ({
+          role: "assistant",
+          content: `[${k} — ${v.elapsed_s}s]\n${v.reply}`,
+        }));
+        setTurns([...nextHistory, ...replies]);
+      } else {
+        const res = await sendAiHelperMessage(prompt, turns);
+        setTurns([...nextHistory, { role: "assistant", content: res.reply }]);
+      }
       setOnline(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -175,10 +197,47 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
             title={statusLabel}
           />
         </div>
-        <CloseIconButton
-          onClick={onClose}
-          ariaLabel="Close AI Helper LemGend"
-        />
+        <div className="ai-helper-header-actions">
+          <button
+            id="ai-helper-btn-compare"
+            type="button"
+            className={`btn-icon-action${compareMode ? " btn-icon-action-primary" : ""}`}
+            onClick={() => setCompareMode((prev) => !prev)}
+            disabled={sending}
+            aria-pressed={compareMode}
+            aria-label="Toggle 0.5B vs 1.5B compare mode"
+            title={compareMode ? "Compare mode ON (0.5B vs 1.5B)" : "Compare 0.5B vs 1.5B"}
+          >
+            2x
+          </button>
+          <button
+            id="ai-helper-btn-new-chat"
+            type="button"
+            className="btn-icon-action"
+            onClick={handleNewConversation}
+            disabled={sending || (turns.length === 0 && !error)}
+            aria-label="New conversation"
+            title="New conversation"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+          <CloseIconButton
+            onClick={onClose}
+            ariaLabel="Close AI Helper LemGend"
+          />
+        </div>
       </div>
 
       <div className="ai-helper-messages" aria-live="polite">

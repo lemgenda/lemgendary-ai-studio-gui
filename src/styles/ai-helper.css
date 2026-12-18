@@ -232,6 +232,12 @@
   );
 }
 
+.ai-helper-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .ai-helper-messages {
   flex: 1 1 auto;
   overflow-y: auto;
