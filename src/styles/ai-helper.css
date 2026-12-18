@@ -238,6 +238,29 @@
   gap: 6px;
 }
 
+.ai-helper-thinking-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-helper-thinking-brains {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-helper-brain-icon {
+  color: var(--accent-blue, #3b82f6);
+  opacity: 0.22;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ai-helper-brain-icon.is-active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
 .ai-helper-messages {
   flex: 1 1 auto;
   overflow-y: auto;

@@ -292,11 +292,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 #### Features & UI Polish
 
-- **[FEAT] AI Helper Modal New Conversation (`+`) Button**
-  (`src/components/AiHelperModal.tsx`, `src/styles/ai-helper.css`)
-  - **Mechanism**: Added a `+` icon button (`#ai-helper-btn-new-chat`) next to
-    the close button in `AiHelperModal` that clears `turns`, `draft`, and
-    `error` to start a fresh conversation.
+- **[FEAT] AI Helper Modal Compare Toggle (`2x`), New Chat (`+`) & Brain
+  Thinking Indicator**
+  (`src/components/AiHelperModal.tsx`, `src/api/aiHelper.ts`,
+  `src/styles/ai-helper.css`)
+  - **Mechanism**: Added `#ai-helper-btn-compare` (`2x`) calling
+    `POST :8300/api/chat/compare` for side-by-side 0.5B vs 1.5B replies,
+    `#ai-helper-btn-new-chat` (`+`) to clear `turns`/`draft`/`error`, and an
+    animated 3-inline-SVG brain thinking indicator while awaiting responses.
   - **Status**: `ACTIVE`
 
 - **[FEAT] Passive GUI Behavior Telemetry to AI Helper (`:8300`)**

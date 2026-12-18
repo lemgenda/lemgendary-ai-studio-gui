@@ -25,6 +25,15 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [compareMode, setCompareMode] = useState(false);
+  const [thinkingDots, setThinkingDots] = useState(1);
+
+  useEffect(() => {
+    if (!sending) return;
+    const id = window.setInterval(() => {
+      setThinkingDots((d) => (d % 3) + 1);
+    }, 450);
+    return () => window.clearInterval(id);
+  }, [sending]);
   const [error, setError] = useState<string | null>(null);
   const [size, setSize] = useState<{ width: number; height: number }>({
     width: DEFAULT_WIDTH,
@@ -251,6 +260,32 @@ export const AiHelperModal: React.FC<AiHelperModalProps> = ({ isOpen, onClose })
             {t.content}
           </div>
         ))}
+        {sending && (
+          <div className="ai-helper-msg ai-helper-msg-assistant" role="status" aria-live="polite">
+            <span className="ai-helper-thinking-row">
+              <span>{compareMode ? "Comparing 0.5B & 1.5B" : "Thinking"}</span>
+              <span className="ai-helper-thinking-brains" aria-hidden="true">
+                {[1, 2, 3].map((n) => (
+                  <svg
+                    key={n}
+                    className={`ai-helper-brain-icon${thinkingDots >= n ? " is-active" : ""}`}
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+                    <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+                  </svg>
+                ))}
+              </span>
+            </span>
+          </div>
+        )}
         {error && (
           <div className="ai-helper-msg ai-helper-msg-error" role="alert">
             {error}
