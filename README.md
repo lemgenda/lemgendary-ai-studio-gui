@@ -288,6 +288,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.98] - 2026-12-20
+
+- **[FIX] Hide Resolution Ladder for Non-Image RL Agents**
+  (`src/components/training/ModelMetricsSection.tsx`)
+  - Omitted the image-only `Resolution Ladder` metric row when
+    `m.task_type === "shooter_bc"` so `shooter_agent_gru` cards do not display
+    bogus pixel resolutions (`256px / 512px`).
+
 ### [v2.10.97] - 2026-12-17
 
 #### Features & UI Polish
