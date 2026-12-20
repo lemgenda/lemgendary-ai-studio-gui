@@ -131,7 +131,8 @@ export const ModelMetricsSection: React.FC<ModelMetricsSectionProps> = ({
         )}
       </HoverPinPopover>
 
-      {/* 5. Resolution / Confluence / Context Ladder */}
+      {/* 5. Resolution / Confluence / Context Ladder (omitted for non-image RL agents) */}
+      {m.task_type !== "shooter_bc" && (
       <div className="metric-row">
         <span className="metric-label">
           {isContextLlm
@@ -162,6 +163,7 @@ export const ModelMetricsSection: React.FC<ModelMetricsSectionProps> = ({
             : UNKNOWN_LABEL}
         </span>
       </div>
+      )}
 
       {/* 6. Data Fraction, Walk-Forward Fold (Forex), or Instruction Corpus (LLM) */}
       <div className="metric-row">
