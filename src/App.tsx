@@ -16,6 +16,7 @@ import { BugReportModal } from "./components/bugReport/BugReportModal";
 import { AiHelperModal } from "./components/AiHelperModal";
 import { ServiceTiles } from "./components/ServiceTiles";
 import { MeshOfflineBanner, RefreshErrorBanner } from "./components/MeshBanners";
+import { WeeklyUpgradeBanner } from "./components/WeeklyUpgradeBanner";
 import { isCompilerEvent } from "./api/client";
 import { workspaceTabTitle } from "./navigation/workspaceTabs";
 import { trackAiHelperEvent } from "./api/aiHelper";
@@ -126,6 +127,9 @@ export const App: React.FC = () => {
 
           {/* Dismissible refresh error banner */}
           {refreshError && <RefreshErrorBanner message={refreshError} onDismiss={() => setRefreshError(null)} />}
+
+          {/* Weekly pip/npm upgrade availability prompt */}
+          <WeeklyUpgradeBanner onOpenHealth={() => setCurrentTab("health")} />
 
           {currentTab === "dashboard" && (
             <>

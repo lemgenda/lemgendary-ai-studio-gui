@@ -288,6 +288,14 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.99] - 2026-12-22
+
+- **[FEAT] Weekly pip & npm Upgrade Prompt Banner**
+  (`src/components/WeeklyUpgradeBanner.tsx`, `src/App.tsx`)
+  - Added `WeeklyUpgradeBanner` querying `GET /api/upgrades/weekly-check` on
+    GUI startup and prompting the operator to review/upgrade available pip and
+    npm updates or dismiss for 7 days via `POST /api/upgrades/dismiss`.
+
 ### [v2.10.98] - 2026-12-20
 
 - **[FIX] Hide Resolution Ladder for Non-Image RL Agents**
