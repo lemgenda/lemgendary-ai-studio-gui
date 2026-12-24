@@ -20,8 +20,8 @@ use std::os::windows::process::CommandExt;
 fn run_checked(cmd: &mut Command, what: &str) -> Result<String, String> {
     #[cfg(target_os = "windows")]
     {
-        // 0x07100000 = CREATE_NO_WINDOW
-        cmd.creation_flags(0x07100000);
+        // 0x08000000 = CREATE_NO_WINDOW
+        cmd.creation_flags(0x08000000);
     }
     let out = cmd
         .stdin(Stdio::null())

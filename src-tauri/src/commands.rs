@@ -251,11 +251,19 @@ pub fn stop_service(service_id: String) -> Result<ServiceStopResult, String> {
 }
 
 /// Synchronously stop every registered ecosystem sidecar by terminating
-/// whatever listens on its ecosystem port.
+/// whatever listens on its ecosystem port. Never short-circuits on a single
+/// service error so every remaining sidecar is still stopped.
 pub fn stop_all_services_native() -> Result<Vec<ServiceStopResult>, String> {
     let mut results = Vec::new();
     for service_id in service_ids()? {
-        results.push(stop_service(service_id.to_string())?);
+        match stop_service(service_id.to_string()) {
+            Ok(res) => results.push(res),
+            Err(err) => results.push(ServiceStopResult {
+                status: "error",
+                message: err,
+                port: service_spec(service_id).map(|s| s.port).unwrap_or(0),
+            }),
+        }
     }
     Ok(results)
 }

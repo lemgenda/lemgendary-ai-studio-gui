@@ -1,0 +1,186 @@
+/* LemGendary AI Studio - Standalone Native Splash Screen */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 600px;
+  height: 450px;
+  overflow: hidden;
+  background-color: #161f33;
+  color: #ffffff;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.splash-backdrop {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 600px;
+  height: 450px;
+  padding: 30px;
+  box-sizing: border-box;
+  background-color: #161f33;
+  color: #ffffff;
+}
+
+.splash-brand-corner {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.splash-brand-logo {
+  display: block;
+  height: 76px;
+  width: auto;
+}
+
+.splash-version-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  margin-top: 10px;
+  line-height: 1.3;
+  font-family: "Michroma", sans-serif;
+}
+
+.splash-version-label {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.splash-version-value {
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.splash-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.splash-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.splash-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.splash-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #ffffff;
+}
+
+.splash-progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.splash-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #ffffff;
+}
+
+.splash-progress-bar {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.splash-progress-bar::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.splash-progress-bar::-webkit-progress-value {
+  background: #ffffff;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.splash-service-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.splash-service-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+}
+
+.splash-service-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.splash-service-name {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #ffffff;
+}
+
+.splash-service-port {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.splash-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.splash-badge-online {
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid #ffffff;
+}
+
+.splash-badge-starting {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.splash-badge-offline {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}

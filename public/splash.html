@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LemGendary AI Studio</title>
+    <link rel="stylesheet" href="/splash.css">
+    <link rel="stylesheet" href="/fonts/fonts.css">
+  </head>
+  <body>
+    <main class="splash-backdrop" aria-labelledby="splash-title">
+      <div class="splash-brand-corner">
+        <img
+          src="/ai-studio-logo.webp"
+          alt="LemGendary AI Studio"
+          class="splash-brand-logo"
+          width="295"
+          height="76"
+        >
+        <div class="splash-version-block">
+          <span class="splash-version-label">Version</span>
+          <span class="splash-version-value" id="splash-version">2.10.95</span>
+        </div>
+      </div>
+
+      <div class="splash-card">
+        <div class="splash-header">
+          <h1 id="splash-title" class="splash-title">LemGendary AI Studio</h1>
+          <p id="splash-subtitle" class="splash-subtitle" role="status" aria-live="polite">
+            Starting ecosystem services and verifying health...
+          </p>
+        </div>
+
+        <div class="splash-progress-section">
+          <div class="splash-progress-meta">
+            <span>Service Readiness</span>
+            <span id="splash-progress-text">0 / 5 ready (0%)</span>
+          </div>
+          <progress
+            id="splash-progress-bar"
+            class="splash-progress-bar"
+            value="0"
+            max="5"
+            aria-label="Ecosystem services startup progress"
+          ></progress>
+        </div>
+
+        <ul class="splash-service-list" aria-label="Ecosystem services status">
+          <li class="splash-service-item">
+            <div class="splash-service-info">
+              <span class="splash-service-name">LemGendary Environment Manager</span>
+              <span class="splash-service-port">Port 8000</span>
+            </div>
+            <span id="badge-env" class="splash-badge splash-badge-starting">STARTING...</span>
+          </li>
+          <li class="splash-service-item">
+            <div class="splash-service-info">
+              <span class="splash-service-name">LemGendary Dataset Compiler</span>
+              <span class="splash-service-port">Port 8150</span>
+            </div>
+            <span id="badge-datasets" class="splash-badge splash-badge-starting">STARTING...</span>
+          </li>
+          <li class="splash-service-item">
+            <div class="splash-service-info">
+              <span class="splash-service-name">LemGendary Model Training Suite</span>
+              <span class="splash-service-port">Port 8200</span>
+            </div>
+            <span id="badge-training" class="splash-badge splash-badge-starting">STARTING...</span>
+          </li>
+          <li class="splash-service-item">
+            <div class="splash-service-info">
+              <span class="splash-service-name">LemGendary AI Helper</span>
+              <span class="splash-service-port">Port 8300</span>
+            </div>
+            <span id="badge-helper" class="splash-badge splash-badge-starting">STARTING...</span>
+          </li>
+          <li class="splash-service-item">
+            <div class="splash-service-info">
+              <span class="splash-service-name">Load LemGendary AI Studio</span>
+              <span class="splash-service-port">Desktop GUI</span>
+            </div>
+            <span id="badge-gui" class="splash-badge splash-badge-offline">OFFLINE</span>
+          </li>
+        </ul>
+      </div>
+    </main>
+    <script type="module" src="/splash.js"></script>
+  </body>
+</html>

@@ -36,9 +36,21 @@ function isInRun(ev: PipelineEvent, run: PipelineRun): boolean {
   return evTime >= startTime;
 }
 
-function stateOf(latest: PipelineEvent | undefined, isRunning: boolean, isRunTarget: boolean): PipelineStepState {
-  // A single-step run shows RUN from the click, before its first event arrives.
-  if (!latest) return isRunning && isRunTarget ? "run" : "wait";
+function stateOf(
+  latest: PipelineEvent | undefined,
+  isRunning: boolean,
+  isRunTarget: boolean,
+  isCurrentActiveStep: boolean,
+): PipelineStepState {
+  // A single-step run stays RUN while isRunning is true (unless it errored).
+  if (isRunning && isRunTarget) {
+    return latest?.status === "error" ? "failed" : "run";
+  }
+  if (!latest) return "wait";
+  // During a full run, the currently executing step stays RUN until the next step starts or the run ends.
+  if (isRunning && isCurrentActiveStep && latest.status !== "error") {
+    return "run";
+  }
   if (isTerminalEvent(latest)) return latest.status === "error" ? "failed" : "done";
   return isRunning ? "run" : "wait";
 }
@@ -59,9 +71,13 @@ export function derivePipelineProgress(
   const stepEvents = events.filter((ev) => isPipelineStepEvent(ev, totalSteps));
   const latestAll = new Map<number, PipelineEvent>();
   const latestInRun = new Map<number, PipelineEvent>();
+  let latestStepInRun = 0;
   for (const ev of stepEvents) {
     latestAll.set(ev.step_number, ev);
-    if (run && isInRun(ev, run)) latestInRun.set(ev.step_number, ev);
+    if (run && isInRun(ev, run)) {
+      latestInRun.set(ev.step_number, ev);
+      latestStepInRun = ev.step_number;
+    }
   }
 
   const states: PipelineStepState[] = [];
@@ -69,7 +85,12 @@ export function derivePipelineProgress(
   for (let step = 1; step <= totalSteps; step++) {
     const inScope = run !== null && (run.scope === "full" || run.scope === step);
     const latest = inScope ? latestInRun.get(step) : latestAll.get(step);
-    const state = stateOf(latest, isRunning && inScope, run?.scope === step);
+    const state = stateOf(
+      latest,
+      isRunning && inScope,
+      run?.scope === step,
+      run?.scope === "full" && step === latestStepInRun,
+    );
     if (state === "run") activeStep = step;
     states.push(state);
   }

@@ -65,9 +65,10 @@ function isPipelineTerminalEvent(ev: PipelineEvent, targetStep: number | null): 
     ev.step_name === "Pipeline Error" ||
     isFinalStepTerminal ||
     msg.includes("pipeline execution completed") ||
-    msg.includes("ecosystem healthy status");
+    msg.includes("ecosystem healthy status") ||
+    msg.includes("all project dependencies upgraded");
   const isSingleStepTerminal =
-    targetStep !== null && ev.step_number === targetStep && isTerminalStatus && !ev.is_progress;
+    targetStep !== null && ev.step_number === targetStep && ev.status === "error" && !ev.is_progress;
   return isPipelineTerminal || isSingleStepTerminal;
 }
 
@@ -151,6 +152,7 @@ export function useMeshSync(): MeshSync {
     // Refresh mesh status immediately (<100ms) so sidecar cards are instantly accurate
     void refreshMeshStatus();
 
+    const runStartedAtBeforeLoad = useStudioStore.getState().pipelineRun?.startedAt ?? null;
     try {
       const [hwResult, healthResult, pipeResult] = await Promise.allSettled([
         fetchHardware(),
@@ -166,7 +168,11 @@ export function useMeshSync(): MeshSync {
       }
       if (pipeResult.status === "fulfilled") {
         const pipeStatus = pipeResult.value;
-        setIsRunningPipeline(pipeStatus.is_running);
+        const currentRunStartedAt = useStudioStore.getState().pipelineRun?.startedAt ?? null;
+        const newRunStartedDuringLoad = currentRunStartedAt !== runStartedAtBeforeLoad;
+        if (!newRunStartedDuringLoad || pipeStatus.is_running) {
+          setIsRunningPipeline(pipeStatus.is_running);
+        }
         if (pipeStatus.recent_events && pipeStatus.recent_events.length > 0) {
           setEvents((prev) => mergeRecentEvents(prev, pipeStatus.recent_events));
         }
@@ -207,6 +213,13 @@ export function useMeshSync(): MeshSync {
         if (isPipelineTerminalEvent(ev, runningSingleStep())) {
           setIsRunningPipeline(false);
           void loadData();
+        } else if (
+          ev.step_number >= 1 &&
+          ev.step_number <= ECOSYSTEM.pipeline_steps.length &&
+          (ev.origin === undefined || ev.origin === "env-manager") &&
+          !useStudioStore.getState().isRunningPipeline
+        ) {
+          useStudioStore.getState().startPipelineRun(ev.step_number);
         }
       },
       (connected) => {
@@ -224,6 +237,10 @@ export function useMeshSync(): MeshSync {
   useEffect(() => {
     if (!isRunningPipeline) return;
     const pollInterval = setInterval(async () => {
+      const startedAt = useStudioStore.getState().pipelineRun?.startedAt;
+      if (startedAt && Date.now() - Date.parse(startedAt) < 2500) {
+        return;
+      }
       try {
         const pipeStatus = await fetchPipelineStatus();
         if (pipeStatus && !pipeStatus.is_running) {

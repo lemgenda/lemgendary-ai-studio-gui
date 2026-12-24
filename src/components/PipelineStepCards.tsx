@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { HelpTooltip } from "./HelpTooltip";
 import { PipelineEvent } from "../api/types";
-import { isTerminalEvent } from "../api/client";
 import { ECOSYSTEM } from "../api/ecosystem";
 
 export interface PipelineStepDefinition {
@@ -83,6 +82,46 @@ export const PipelineStepCards: React.FC<PipelineStepCardsProps> = ({
     return stepEvents.length > 0 ? stepEvents[stepEvents.length - 1] : undefined;
   };
 
+  // Step 5 determinate progress derived from managed projects in ECOSYSTEM
+  const getStep5Progress = (): { done: number; total: number } => {
+    const npmProjects = ECOSYSTEM.projects
+      .filter((p) => p.managed && p.npm_manifest !== null)
+      .map((p) => p.folder);
+    const pyProjects = ECOSYSTEM.projects
+      .filter((p) => p.managed && p.requirements_manifest !== null)
+      .map((p) => p.folder);
+    const step5Events = recentEvents.filter((e) => e.step_number === 5);
+    let startIdx = 0;
+    for (let i = step5Events.length - 1; i >= 0; i--) {
+      if (step5Events[i].message.includes("Auditing outdated packages")) {
+        startIdx = i;
+        break;
+      }
+    }
+    const runEvents = step5Events.slice(startIdx);
+    const doneUnits = new Set<string>();
+    for (const ev of runEvents) {
+      const m = ev.message;
+      for (const proj of npmProjects) {
+        if (
+          m.includes(`${proj} npm dependencies are up to date`) ||
+          new RegExp(`${proj}: (?:Upgraded \\d+ npm package|npm packages up to date)`).test(m)
+        ) {
+          doneUnits.add(`${proj}:npm`);
+        }
+      }
+      for (const proj of pyProjects) {
+        if (
+          m.includes(`${proj} dependencies are up to date`) ||
+          new RegExp(`${proj}: (?:Upgraded \\d+ package|No unconstrained safe upgrades)`).test(m)
+        ) {
+          doneUnits.add(`${proj}:pip`);
+        }
+      }
+    }
+    return { done: doneUnits.size, total: Math.max(1, npmProjects.length + pyProjects.length) };
+  };
+
   return (
     <div className="pipeline-steps-section">
       <div className="pipeline-steps-header">
@@ -100,10 +139,8 @@ export const PipelineStepCards: React.FC<PipelineStepCardsProps> = ({
       <div className="pipeline-steps-grid">
         {PIPELINE_STEPS.map((step) => {
           const latestEvent = getStepLatestEvent(step.num);
-          const isLatestCompleted = Boolean(latestEvent && isTerminalEvent(latestEvent));
           const isStepRunning =
-            !isLatestCompleted &&
-            ((isRunning && activeStepNum === step.num) || runningStep === step.num);
+            (isRunning && activeStepNum === step.num) || runningStep === step.num;
           const isSelected = selectedSteps.includes(step.num);
 
           let statusBadgeClass = "badge-info";
@@ -163,16 +200,29 @@ export const PipelineStepCards: React.FC<PipelineStepCardsProps> = ({
                   {step.shortDesc}
                 </p>
 
-                {isStepRunning && (
-                  <div
-                    className="pipeline-step-progress-track"
-                    role="progressbar"
-                    aria-label={`Step ${step.num} execution progress`}
-                    aria-busy="true"
-                  >
-                    <div className="pipeline-step-progress-fill" />
-                  </div>
-                )}
+                {isStepRunning &&
+                  (step.num === 5 ? (
+                    (() => {
+                      const prog = getStep5Progress();
+                      return (
+                        <progress
+                          className="pipeline-step-progress-native"
+                          value={prog.done}
+                          max={prog.total}
+                          aria-label={`Step 5 upgrade progress: ${prog.done} of ${prog.total}`}
+                        />
+                      );
+                    })()
+                  ) : (
+                    <div
+                      className="pipeline-step-progress-track"
+                      role="progressbar"
+                      aria-label={`Step ${step.num} execution progress`}
+                      aria-busy="true"
+                    >
+                      <div className="pipeline-step-progress-fill" />
+                    </div>
+                  ))}
 
                 {latestEvent && (
                   <div

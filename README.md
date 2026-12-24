@@ -288,6 +288,41 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.101] - 2026-12-24
+
+- **[FEAT] Native Two-Window Splash, Local Fonts & Shutdown Hardening**
+  (`public/splash.html`, `public/splash.css`, `public/splash.js`,
+  `public/fonts/*`, `src-tauri/tauri.conf.json`,
+  `src-tauri/capabilities/default.json`, `src-tauri/src/main.rs`,
+  `src-tauri/src/commands.rs`, `src-tauri/src/process_control.rs`,
+  `src/App.tsx`, `src/api/telemetry.ts`, `src/app/useMeshSync.ts`,
+  `src/app/pipelineProgress.ts`, `src/components/PipelineStepCards.tsx`,
+  `src/app/__tests__/step5Stability.test.ts`, `src/styles/base.css`,
+  `src/styles/splash.css`, `index.html`)
+  - Added a fixed `600x450` frameless `#161f33` native Tauri splash window
+    that starts all 4 ecosystem services and tracks `Load LemGendary AI
+    Studio` (`OFFLINE -> LOADING... -> ONLINE`) before maximizing and showing
+    the main GUI window.
+  - Self-hosted all WOFF2 fonts (`Inter`, `Outfit`, `Fira Code`, `Michroma`)
+    under `public/fonts/` for offline startup with zero Google Fonts latency,
+    and added global dark-theme scrollbars in `base.css`.
+  - Fixed Windows `CREATE_NO_WINDOW` (`0x08000000`) in `process_control.rs`,
+    made `stop_all_services_native()` non-short-circuiting, and hooked
+    `CloseRequested` on `main` so all sidecars stop cleanly on exit.
+  - Fixed Step 5 mid-run state flickering across `useMeshSync.ts` (stale
+    `loadData()` guard, 2.5s poll grace window, WebSocket self-healing),
+    `pipelineProgress.ts` (`stateOf()` active-step lock), and
+    `PipelineStepCards.tsx` (6-unit determinate `<progress>` bar +
+    `telemetry.ts` `XX.X% (N/Total)` progress recognition), verified by
+    `step5Stability.test.ts`.
+
+### [v2.10.100] - 2026-12-23
+
+- **[CHORE] Upgrade NPM Dependencies** (`package.json`)
+  - Upgraded 9 npm packages safely (`@radix-ui/react-progress`, `zustand`,
+    `@tauri-apps/cli`, `@types/react`, `@vitejs/plugin-react`, and 4 others)
+    and synced with `lemgendary-env-manager` SSOT.
+
 ### [v2.10.99] - 2026-12-22
 
 - **[FEAT] Weekly pip & npm Upgrade Prompt Banner**

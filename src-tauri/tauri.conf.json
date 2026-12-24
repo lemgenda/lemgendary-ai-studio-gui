@@ -12,12 +12,31 @@
   "app": {
     "windows": [
       {
+        "label": "splash",
         "title": "LemGendary AI Studio",
+        "url": "splash.html",
+        "width": 600,
+        "height": 450,
+        "resizable": false,
+        "decorations": false,
+        "center": true,
+        "backgroundColor": "#161f33",
+        "visible": true,
+        "fullscreen": false
+      },
+      {
+        "label": "main",
+        "title": "LemGendary AI Studio",
+        "url": "index.html",
         "width": 1280,
         "height": 840,
         "minWidth": 960,
         "minHeight": 640,
         "resizable": true,
+        "decorations": true,
+        "center": true,
+        "backgroundColor": "#0a0d14",
+        "visible": false,
         "fullscreen": false
       }
     ],

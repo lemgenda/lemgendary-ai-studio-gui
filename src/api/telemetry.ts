@@ -50,7 +50,8 @@ export function isProgressLine(msg: string): boolean {
     msg.includes("Normalizing OpenCV provider") ||
     msg.startsWith("Collecting ") ||
     msg.startsWith("Requirement already satisfied:") ||
-    msg.startsWith("Installing collected packages:");
+    msg.startsWith("Installing collected packages:") ||
+    /\d{1,3}(?:\.\d+)?%\s*\(\d+\/\d+\)/.test(msg);
   // Progress bar glyphs (e.g. 92% ──────── or ████ or |===|)
   const hasBar = /[\u2580-\u259F\u2500-\u257F━█─\-=]{3,}/.test(msg) && /\d+%/.test(msg);
   // Iteration rate indicators (e.g. 7875/8479 3.7it/s or 500/1000 [00:10<00:05, 10.2it/s] or 31.7M/3.84G)

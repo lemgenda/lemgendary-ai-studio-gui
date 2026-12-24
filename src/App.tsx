@@ -4,19 +4,40 @@ import { Sidebar } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { HardwareCard } from "./components/HardwareCard";
 import { ManagedProjectsSection } from "./components/ManagedProjectsSection";
-import { HealthPanel } from "./components/HealthPanel";
-import { DocumentationPanel } from "./components/DocumentationPanel";
 import { StatusBar } from "./components/StatusBar";
-import { CompilerPanel } from "./components/CompilerPanel";
-import { TrainingPanel } from "./components/TrainingPanel";
-import { RegistryStudioPanel } from "./components/registry/RegistryStudioPanel";
-import { ConfigEditorModal } from "./components/ConfigEditorModal";
-import { TestModal } from "./components/TestModal";
-import { BugReportModal } from "./components/bugReport/BugReportModal";
-import { AiHelperModal } from "./components/AiHelperModal";
 import { ServiceTiles } from "./components/ServiceTiles";
 import { MeshOfflineBanner, RefreshErrorBanner } from "./components/MeshBanners";
 import { WeeklyUpgradeBanner } from "./components/WeeklyUpgradeBanner";
+
+const HealthPanel = React.lazy(() =>
+  import("./components/HealthPanel").then((m) => ({ default: m.HealthPanel })),
+);
+const DocumentationPanel = React.lazy(() =>
+  import("./components/DocumentationPanel").then((m) => ({ default: m.DocumentationPanel })),
+);
+const CompilerPanel = React.lazy(() =>
+  import("./components/CompilerPanel").then((m) => ({ default: m.CompilerPanel })),
+);
+const TrainingPanel = React.lazy(() =>
+  import("./components/TrainingPanel").then((m) => ({ default: m.TrainingPanel })),
+);
+const RegistryStudioPanel = React.lazy(() =>
+  import("./components/registry/RegistryStudioPanel").then((m) => ({
+    default: m.RegistryStudioPanel,
+  })),
+);
+const ConfigEditorModal = React.lazy(() =>
+  import("./components/ConfigEditorModal").then((m) => ({ default: m.ConfigEditorModal })),
+);
+const TestModal = React.lazy(() =>
+  import("./components/TestModal").then((m) => ({ default: m.TestModal })),
+);
+const BugReportModal = React.lazy(() =>
+  import("./components/bugReport/BugReportModal").then((m) => ({ default: m.BugReportModal })),
+);
+const AiHelperModal = React.lazy(() =>
+  import("./components/AiHelperModal").then((m) => ({ default: m.AiHelperModal })),
+);
 import { isCompilerEvent } from "./api/client";
 import { workspaceTabTitle } from "./navigation/workspaceTabs";
 import { trackAiHelperEvent } from "./api/aiHelper";
@@ -91,6 +112,43 @@ export const App: React.FC = () => {
     useServiceControls({ refreshMeshStatus, loadData, setRefreshError });
   const { handleRunPipeline, handleReconcileProject, handleRunPipelineStep } = usePipelineControls({ setRefreshError });
 
+  const allServicesOnline =
+    meshStatus.envManager &&
+    meshStatus.datasetCompiler &&
+    meshStatus.trainingSuite &&
+    Boolean(meshStatus.ailemgend);
+  const guiDataLoaded = health !== null && hardware !== null;
+  const readyForWorkspace = allServicesOnline && guiDataLoaded;
+  const splashHandedOffRef = React.useRef(false);
+  const bootStartedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (bootStartedRef.current) return;
+    bootStartedRef.current = true;
+    void handleStartAllServices();
+  }, [handleStartAllServices]);
+
+  React.useEffect(() => {
+    if (!readyForWorkspace || splashHandedOffRef.current) return;
+    splashHandedOffRef.current = true;
+    void (async () => {
+      try {
+        const { getCurrentWindow } = await import("@tauri-apps/api/window");
+        const { WebviewWindow } = await import("@tauri-apps/api/webviewWindow");
+        const mainWin = getCurrentWindow();
+        await mainWin.maximize();
+        await mainWin.show();
+        await mainWin.setFocus();
+        const splashWin = await WebviewWindow.getByLabel("splash");
+        if (splashWin) {
+          await splashWin.close();
+        }
+      } catch (err: unknown) {
+        console.debug("[Splash] Non-Tauri browser session; skipping native window handoff:", err);
+      }
+    })();
+  }, [readyForWorkspace]);
+
   const displayProjects = health?.projects ?? FALLBACK_PROJECTS;
 
   return (
@@ -163,41 +221,43 @@ export const App: React.FC = () => {
             </>
           )}
 
-          {currentTab === "datasets" && (
-            <>
-              <CompilerPanel datasetCompilerOnline={meshStatus.datasetCompiler} />
-              <LiveLogPanel filter={isCompilerEvent} />
-            </>
-          )}
+          <React.Suspense fallback={null}>
+            {currentTab === "datasets" && (
+              <>
+                <CompilerPanel datasetCompilerOnline={meshStatus.datasetCompiler} />
+                <LiveLogPanel filter={isCompilerEvent} />
+              </>
+            )}
 
-          {currentTab === "training" && (
-            <TrainingPanel
-              trainingSuiteOnline={meshStatus.trainingSuite}
-              onOpenConfigEditor={() => openModal("config")}
-              onStartTrainingSuite={() => handleStartService("training-suite")}
-              logSlot={<LiveLogPanel />}
-            />
-          )}
+            {currentTab === "training" && (
+              <TrainingPanel
+                trainingSuiteOnline={meshStatus.trainingSuite}
+                onOpenConfigEditor={() => openModal("config")}
+                onStartTrainingSuite={() => handleStartService("training-suite")}
+                logSlot={<LiveLogPanel />}
+              />
+            )}
 
-          {currentTab === "docs" && (
-            <DocumentationPanel envManagerOnline={meshStatus.envManager} />
-          )}
+            {currentTab === "docs" && (
+              <DocumentationPanel envManagerOnline={meshStatus.envManager} />
+            )}
 
-          {currentTab === "pipeline" && (
-            <>
-              <LivePipelineStepCards onRunStep={handleRunPipelineStep} onRunPipeline={handleRunPipeline} />
-              <LiveLogPanel />
-            </>
-          )}
+            {currentTab === "pipeline" && (
+              <>
+                <LivePipelineStepCards onRunStep={handleRunPipelineStep} onRunPipeline={handleRunPipeline} />
+                <LiveLogPanel />
+              </>
+            )}
 
-          {currentTab === "health" && (
-            <>
-              <HealthPanel report={health} onStartEnvManager={() => handleStartService("env-manager")} />
-              <LiveLogPanel />
-            </>
-          )}
+            {currentTab === "health" && (
+              <>
+                <HealthPanel report={health} onStartEnvManager={() => handleStartService("env-manager")} />
+                <LiveLogPanel />
+              </>
+            )}
 
-          {currentTab === "registry" && <RegistryStudioPanel />}
+            {currentTab === "registry" && <RegistryStudioPanel />}
+          </React.Suspense>
         </main>
 
         <StatusBar
@@ -208,25 +268,26 @@ export const App: React.FC = () => {
         />
       </div>
 
-      <ConfigEditorModal
-        isOpen={activeModal === "config"}
-        onClose={closeModal}
-      />
-      <TestModal
-        isOpen={activeModal === "tests"}
-        onClose={closeModal}
-        trainingSuiteOnline={meshStatus.trainingSuite}
-        datasetCompilerOnline={meshStatus.datasetCompiler}
-        onLogMessage={addTelemetryLog}
-      />
-      <BugReportModal
-        isOpen={activeModal === "bug-report"}
-        onClose={closeModal}
-      />
-      <AiHelperModal
-        isOpen={activeModal === "ai-helper"}
-        onClose={closeModal}
-      />
+      <React.Suspense fallback={null}>
+        {activeModal === "config" && (
+          <ConfigEditorModal isOpen onClose={closeModal} />
+        )}
+        {activeModal === "tests" && (
+          <TestModal
+            isOpen
+            onClose={closeModal}
+            trainingSuiteOnline={meshStatus.trainingSuite}
+            datasetCompilerOnline={meshStatus.datasetCompiler}
+            onLogMessage={addTelemetryLog}
+          />
+        )}
+        {activeModal === "bug-report" && (
+          <BugReportModal isOpen onClose={closeModal} />
+        )}
+        {activeModal === "ai-helper" && (
+          <AiHelperModal isOpen onClose={closeModal} />
+        )}
+      </React.Suspense>
     </div>
   );
 };
