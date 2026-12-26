@@ -288,6 +288,17 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.102] - 2026-12-26
+
+- **[FIX] Static Documentation Hub Card Layout (`ProjectCard.tsx`)**
+  - **What:** Updated `src/components/ProjectCard.tsx` to detect static
+    documentation hubs (`lemgendary-docs`) and display `Project Type:
+    Markdown / HTML / CSS`, `Runtime Environment: Static Assets (No .venv /
+    npm)`, `Indexes & Registries`, `Packages: None Required`, and `Validate
+    Documentation` instead of `.venv` / pip package metrics.
+  - **Why:** Prevents `lemgendary-docs` from falsely reporting
+    `Operational (.venv)` and `0 / 0` Python packages.
+
 ### [v2.10.101] - 2026-12-24
 
 - **[FEAT] Native Two-Window Splash, Local Fonts & Shutdown Hardening**
