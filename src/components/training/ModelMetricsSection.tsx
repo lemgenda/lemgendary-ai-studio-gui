@@ -20,6 +20,7 @@ export const ModelMetricsSection: React.FC<ModelMetricsSectionProps> = ({
   isTargetPinned,
   onToggleTargetPin,
 }) => {
+  const [isHeadPinned, setIsHeadPinned] = React.useState(false);
   const isContextLlm = m.is_llm || m.ladder_type === "context_tokens";
   const dataPassed =
     isContextLlm ||
@@ -130,6 +131,58 @@ export const ModelMetricsSection: React.FC<ModelMetricsSectionProps> = ({
           </div>
         )}
       </HoverPinPopover>
+
+      {/* 4b. Per-Head Readiness Popover (multi-headed models only) */}
+      {m.head_readiness_details && m.head_readiness_details.length > 0 && (
+        <HoverPinPopover
+          title="Head Readiness"
+          isPinned={isHeadPinned}
+          onTogglePin={() => setIsHeadPinned((prev) => !prev)}
+          valueBadge={
+            <span
+              className={`metric-value metric-value-highlight ${
+                m.head_readiness_passed
+                  ? "metric-value-emerald"
+                  : (m.head_readiness_met ?? 0) > 0
+                  ? "metric-value-sky"
+                  : "metric-value-muted"
+              }`}
+            >
+              {statusUnknown
+                ? UNKNOWN_LABEL
+                : `${m.head_readiness_met ?? 0} / ${m.head_readiness_total ?? m.head_readiness_details.length} Ready`}
+            </span>
+          }
+          ariaLabel={`Head readiness details for ${m.display_name}. Click to pin open.`}
+        >
+          <div className="stack-xs">
+            {m.head_readiness_details.map((h) => (
+              <div key={h.key} className="sota-detail-row">
+                <span className="sota-detail-label">{h.label}:</span>
+                <div className="row-gap-md">
+                  <span className="sota-detail-goal">Goal: {h.target}</span>
+                  <span
+                    className={`sota-detail-achieved ${
+                      h.passed
+                        ? "sota-achieved-pass"
+                        : h.achieved !== null
+                        ? "sota-achieved-fail"
+                        : ""
+                    }`}
+                  >
+                    {h.achieved !== null ? h.achieved : "—"}
+                  </span>
+                  <span
+                    className={`badge badge-xs-wide ${h.passed ? "badge-success" : "badge-secondary"}`}
+                  >
+                    {h.passed ? "PASS" : "PENDING"}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </HoverPinPopover>
+      )}
 
       {/* 5. Resolution / Confluence / Context Ladder (omitted for non-image RL agents) */}
       {m.task_type !== "shooter_bc" && (

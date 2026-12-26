@@ -56,6 +56,10 @@ export interface ModelItem {
   sota_all_met?: boolean;
   sota_details?: SotaMetricDetail[];
   best_metrics_details?: BestMetricDetail[];
+  head_readiness_total?: number;
+  head_readiness_met?: number;
+  head_readiness_passed?: boolean;
+  head_readiness_details?: HeadReadinessDetail[];
   /** Always sent by the Training Suite; never guessed by the GUI. */
   training_status: TrainingStatus;
   /** Why the sidecar could not compute stats (status is then `unknown`). */
@@ -85,6 +89,14 @@ export interface BestMetricDetail {
   target?: number | string | null;
   lower_is_better?: boolean;
   passed?: boolean;
+}
+
+export interface HeadReadinessDetail {
+  key: string;
+  label: string;
+  target: string;
+  achieved: number | null;
+  passed: boolean;
 }
 
 export interface QuickTrainPayload {

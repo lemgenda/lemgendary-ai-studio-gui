@@ -288,6 +288,18 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 ## Changelog
 
+### [v2.10.103] - 2026-12-26
+
+- **[FEAT] Expandable `Head Readiness` Popover on Multi-Headed Model Cards**
+  - **What:** Added `HeadReadinessDetail` and `head_readiness_*` fields to
+    `ModelItem` in `src/api/contracts/training.ts`, and rendered a pinnable
+    `Head Readiness` `HoverPinPopover` below `Target Metrics (SOTA)` in
+    `src/components/training/ModelMetricsSection.tsx` whenever a model reports
+    per-head gates from `head_metrics.csv`.
+  - **Why:** Surfaces live per-head readiness (`X / Y Ready`, `PASS`/`PENDING`
+    per gate) for multi-headed architectures (`ShooterAgentGRU` and
+    `MultiTaskRestorer`) directly on the training model card.
+
 ### [v2.10.102] - 2026-12-26
 
 - **[FIX] Static Documentation Hub Card Layout (`ProjectCard.tsx`)**
