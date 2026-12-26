@@ -5,7 +5,13 @@
 import { logger } from "../utils/logger";
 import { TRAINING_BASE } from "./endpoints";
 import { sidecarFetch } from "./http";
-import { BestMetricDetail, ModelItem, SotaMetricDetail, TrainingStatus } from "./types";
+import {
+  BestMetricDetail,
+  HeadReadinessDetail,
+  ModelItem,
+  SotaMetricDetail,
+  TrainingStatus,
+} from "./types";
 
 interface RawModelData {
   key?: string;
@@ -52,6 +58,10 @@ interface RawModelData {
   sota_all_met?: boolean;
   sota_details?: SotaMetricDetail[];
   best_metrics_details?: BestMetricDetail[];
+  head_readiness_total?: number;
+  head_readiness_met?: number;
+  head_readiness_passed?: boolean;
+  head_readiness_details?: HeadReadinessDetail[];
   /** Required in `ModelWithStats`: the GUI shows it and never derives it. */
   is_fully_trained: boolean;
   /** Required in `ModelWithStats`: the GUI shows it and never derives it. */
@@ -149,6 +159,10 @@ export async function fetchModels(): Promise<ModelItem[]> {
         sota_all_met: item.sota_all_met,
         sota_details: item.sota_details,
         best_metrics_details: item.best_metrics_details,
+        head_readiness_total: item.head_readiness_total,
+        head_readiness_met: item.head_readiness_met,
+        head_readiness_passed: item.head_readiness_passed,
+        head_readiness_details: item.head_readiness_details,
         // The Training Suite owns the verdict (4 pillars); the GUI shows it as sent.
         training_status: item.training_status,
         stats_error: item.stats_error ?? null,

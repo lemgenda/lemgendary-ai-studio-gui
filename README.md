@@ -292,8 +292,9 @@ lem-env validate --project lemgendary-ai-studio-gui
 
 - **[FEAT] Expandable `Head Readiness` Popover on Multi-Headed Model Cards**
   - **What:** Added `HeadReadinessDetail` and `head_readiness_*` fields to
-    `ModelItem` in `src/api/contracts/training.ts`, and rendered a pinnable
-    `Head Readiness` `HoverPinPopover` below `Target Metrics (SOTA)` in
+    `ModelItem` in `src/api/contracts/training.ts`, forwarded them in
+    `src/api/modelCatalog.ts`, and rendered a pinnable `Head Readiness`
+    `HoverPinPopover` below `Target Metrics (SOTA)` in
     `src/components/training/ModelMetricsSection.tsx` whenever a model reports
     per-head gates from `head_metrics.csv`.
   - **Why:** Surfaces live per-head readiness (`X / Y Ready`, `PASS`/`PENDING`
